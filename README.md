@@ -1,36 +1,112 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NegotiateMyRent — Renewal Counter-Offer Kit
 
-## Getting Started
+A single-offer sales funnel for renters facing lease-renewal rent increases.
+$149 buys a custom, data-backed negotiation letter + Market Leverage Report,
+delivered within 24 hours, backed by a 25%-reduction-or-refund guarantee.
 
-First, run the development server:
+**Scope:** lease renewals only. The renter always sends the letter themselves —
+we prepare materials, we never represent anyone or contact landlords, and
+nothing we produce is legal advice.
+
+## Stack
+
+- **Next.js 16 (App Router) + TypeScript + Tailwind v4**
+- **Supabase** — Postgres + RLS + storage (`supabase/migrations/`, `supabase/seed.sql`)
+- **Stripe** — Payment Element checkout, saved-card one-click upsells, annual subscription, refunds
+- **Resend + React Email** — all transactional + sequence email (`emails/`)
+- **Anthropic API** (`claude-sonnet-4-6`) — leverage synthesis + letter generation
+- **RentCast** — rent estimates, comps, ZIP trends, behind a swappable `MarketDataProvider`
+
+## Quick start (no keys needed)
 
 ```bash
+npm install
+cp .env.example .env.local   # MOCK_MODE=true is the default
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. With `MOCK_MODE=true` (or any key missing) every
+provider runs on realistic fixtures:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Subsystem | Mock behavior |
+|---|---|
+| Database | File-backed store at `.mockdata/db.json` (inspectable JSON) |
+| Market data | Deterministic fixtures seeded by ZIP (same ZIP → same market) |
+| Stripe | "Pay (test mode)" button; orders fulfill instantly; upsells/sub/refunds are no-op charges |
+| Anthropic | Deterministic synthesis + letter built from the real research data |
+| Resend | Emails land in the `emails` array of `.mockdata/db.json` + console log |
+| Admin auth | Any email, password `admin` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+See **TESTING.md** for a full funnel walkthrough.
 
-## Learn More
+## Going live
 
-To learn more about Next.js, take a look at the following resources:
+1. **Supabase:** create a project, run `supabase/migrations/*.sql` then
+   `supabase/seed.sql` (SQL editor or CLI). Create an admin user under
+   Authentication → Users.
+2. **Stripe:** set the three keys; point a webhook at `/api/stripe/webhook`
+   with event `payment_intent.succeeded`.
+3. **Resend:** verify your sending domain; update `FROM` in `lib/email/send.ts`.
+4. **RentCast:** API key from https://developers.rentcast.io (free tier: 50
+   calls/mo — trends are cached 7 days per ZIP in `market_cache`; the AVM call
+   doubles as the comps call).
+5. **Anthropic:** `ANTHROPIC_API_KEY`.
+6. Set every var from `.env.example`, set `MOCK_MODE=false`, set
+   `NEXT_PUBLIC_BASE_URL` and a strong `LINK_SIGNING_SECRET`, deploy to Vercel.
+   `vercel.json` schedules the hourly email cron (`/api/cron`).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Architecture map
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+app/
+  page.tsx                 Landing (long-form sales page)
+  check/                   Free Reality Check + results/[id] (lead magnet)
+  checkout/                Core offer + $39 bump + exit-intent downsell
+  upgrade/  radar/         Post-purchase one-click upsells (1: $149, 2: $69/yr)
+  welcome/                 Order confirmation + full intake form (post-purchase)
+  diy/                     $49 DIY downsell (instant, no guarantee)
+  letter/[id]/             Customer kit (HMAC-signed links, no accounts)
+  guarantee-claim/         Claim form (auto-eligibility computation)
+  template/                Free letter template (honest small-increase routing)
+  admin/                   Queue · request detail · claims · metrics
+  api/                     check, checkout(+resolve), stripe/webhook, upsell,
+                           radar, intake, claim, kit/[id]/pdf, events, cron,
+                           admin/{login,kit,claims}
+lib/
+  db.ts                    Data access layer — Supabase ⇄ mock store branch
+  market/                  MarketDataProvider: RentCast impl + fixtures + ZIP cache
+  research/                Pipeline stages A–D + ConcessionScraper stub + validator
+  pdf/                     Stage E: letter + Market Leverage Report PDFs
+  email/ + emails/         Send infra + React Email templates
+  stripe.ts  anthropic.ts  Provider wrappers (mock-aware)
+  signed-links.ts          HMAC tokens for customer pages
+  leverage.ts  metrics.ts  Scoring + funnel analytics
+```
 
-## Deploy on Vercel
+### The research pipeline (per kit)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+`research_pending → research_done → letter_drafted → in_review → delivered`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **A — RentCast pull:** estimate + comps + cached ZIP trends
+- **B — Concessions:** human-in-the-loop in v1 (admin panel with pre-built
+  search links + structured entry). `ConcessionScraper` interface is ready for
+  a future automated agent — no schema changes needed.
+- **C — Synthesis (Claude):** strategy JSON — score, ranked arguments with
+  data points, vacancy math, counter-offer + fallbacks, risk flags
+- **D — Letter (Claude):** fixed skeleton, renter's first-person voice.
+  **Guardrails enforced twice:** in the system prompt and in
+  `lib/research/validator.ts` (regex over banned legal topics). A flagged
+  letter is regenerated once with stricter instructions; if still flagged it
+  is blocked from delivery unless the admin explicitly overrides.
+- **E — Assembly:** web kit page + PDFs via `@react-pdf/renderer`
+
+### Non-negotiables (enforced in code)
+
+- The letter never mentions NegotiateMyRent and never contains legal claims
+  (validator blocks delivery).
+- No fabricated testimonials/comps/concessions/savings — mock data is clearly
+  fixture-derived; the savings counter is admin-entered from customer reports.
+- Small increases (<$100/mo) are honestly routed to the free template.
+- Guarantee terms (`/guarantee-terms`) match checkout copy: 25% of the
+  proposed increase, 45-day window, letter must have been sent, one claim per
+  order.

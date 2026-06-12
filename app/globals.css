@@ -1,26 +1,63 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  /* Deep green brand family */
+  --color-pine-50: #eef7f2;
+  --color-pine-100: #dcefe5;
+  --color-pine-200: #b5dfc9;
+  --color-pine-300: #84c8a6;
+  --color-pine-400: #4ba87e;
+  --color-pine-500: #279468;
+  --color-pine-600: #1d7a57;
+  --color-pine-700: #176447;
+  --color-pine-800: #14513d;
+  --color-pine-900: #0e3d2e;
+  --color-pine-950: #0a2e23;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Money highlight */
+  --color-cash-300: #f5d488;
+  --color-cash-400: #edc15f;
+  --color-cash-500: #e8b54d;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-cream: #faf7f0;
+  --color-ink: #14201b;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-variation-settings: "opsz" 72;
+}
+
+/* Leverage dial */
+@keyframes dial-fill {
+  from {
+    stroke-dashoffset: var(--dial-circumference);
+  }
+}
+.dial-arc {
+  animation: dial-fill 1.2s ease-out forwards;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.rise-in {
+  animation: rise-in 0.5s ease-out both;
 }
