@@ -100,6 +100,27 @@ lib/
   is blocked from delivery unless the admin explicitly overrides.
 - **E — Assembly:** web kit page + PDFs via `@react-pdf/renderer`
 
+### Milestone 7 — tracking + city pages
+
+- **Settings layer** (`lib/settings.ts`): pixel IDs and API tokens live in the
+  `settings` table, managed at /admin → Tracking — no env vars, no deploys.
+  Secrets are write-only; a master kill switch no-ops everything.
+- **Attribution** (`lib/tracking/attribution.ts`): UTMs + fbclid/ttclid/gclid
+  captured to the `nmr_attr` cookie (first-touch preserved, last-touch
+  updated), stamped on leads/orders/events, threaded through Stripe metadata.
+- **Conversions**: client pixels (Meta/TikTok/GA4/Google Ads) via
+  `components/TrackingScripts.tsx`; server-side truth via `lib/tracking/server.ts`
+  (Meta CAPI, TikTok Events API, GA4 MP) fired from fulfillment — never the
+  client — deduped by shared event_ids (`purchase:<orderId>`). Sends logged
+  to `tracking_log` (/admin/tracking-log).
+- **Channels report**: /admin/metrics groups orders by first-touch
+  source/medium/campaign with a date filter.
+- **City pages** (`lib/city/`): programmatic SEO at /negotiate-rent/[slug]
+  (weekly ISR + OG image + Article/FAQPage JSON-LD), generated from RentCast
+  aggregates + Anthropic editorial on a fixed outline, gated by a 0–100
+  quality score (code-checked numeric traceability + banned-topic validator
+  + LLM rubric; <80 stays draft). Adding city #6 = a DB row + refresh.
+
 ### Non-negotiables (enforced in code)
 
 - The letter never mentions NegotiateMyRent and never contains legal claims
@@ -110,3 +131,8 @@ lib/
 - Guarantee terms (`/guarantee-terms`) match checkout copy: 25% of the
   proposed increase, 45-day window, letter must have been sent, one claim per
   order.
+- Purchase conversions are never client-sourced — Stripe-verified server
+  fulfillment fires them; client pixels are dedupe companions only.
+- City pages contain zero fabricated statistics: every number must trace to
+  market_data (enforced by a code check inside the quality gate), and missing
+  data renders an honest reduced section.

@@ -65,7 +65,8 @@ export default function TrackingSettingsForm() {
     setSettings(data.settings);
   }
   useEffect(() => {
-    load();
+    // async fetch → setState in the promise callback (not synchronously)
+    void Promise.resolve().then(load);
   }, []);
 
   async function save(key: string, value: unknown) {

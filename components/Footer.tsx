@@ -11,6 +11,7 @@ export default function Footer() {
           and we never contact your landlord — you always send the letter yourself.
         </p>
         <nav className="flex flex-wrap gap-x-6 gap-y-2 pt-2">
+          <Link href="/negotiate-rent" className="hover:text-white">City Guides</Link>
           <Link href="/terms" className="hover:text-white">Terms</Link>
           <Link href="/privacy" className="hover:text-white">Privacy</Link>
           <Link href="/guarantee-terms" className="hover:text-white">Guarantee Terms</Link>

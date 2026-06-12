@@ -124,3 +124,75 @@ Set keys in `.env.local`, `MOCK_MODE=false`. Stripe test cards:
 `stripe listen --forward-to localhost:3000/api/stripe/webhook` for webhooks.
 The post-redirect resolver also fulfills orders if the webhook is delayed,
 so checkout works even without `stripe listen` running.
+
+---
+
+# MILESTONE 7 — Tracking layer + city pages
+
+## 10. Tracking settings (no-code config)
+
+1. **/admin → Tracking** — all pixel IDs and API tokens live here, in the
+   `settings` table. No env vars, no deploys to change them.
+2. Secrets (CAPI token, TikTok token, GA4 API secret) are **write-only**:
+   the UI shows SET / NOT SET and never echoes values back.
+3. **Master kill switch** at the top — when OFF, no pixels load and no
+   server events send anywhere (dev- and consent-friendly). Everything
+   no-ops cleanly while fields are empty.
+4. **Send test event** per platform fires a real server-side conversion and
+   shows the raw API response inline. For Meta, set a **Test event code**
+   (Events Manager → Test events) and watch the event appear there live.
+
+## 11. Verifying pixels fire (browser devtools)
+
+1. Enter a Meta Pixel ID (any numeric string works for plumbing checks) in
+   admin → Tracking, keep the switch ON.
+2. Open the site with devtools → Network. Filter requests:
+   - Meta: `facebook.com/tr` — look for `ev=PageView`, `ev=Lead`,
+     `ev=Purchase` + `eid=` (the shared event_id)
+   - TikTok: `analytics.tiktok.com`
+   - GA4: `google-analytics.com/g/collect`
+3. Walk the funnel: landing (PageView) → /check submit (Lead, with
+   `eid=check_completed:<leadId>`) → checkout (InitiateCheckout) → pay →
+   /upgrade (Purchase with `eid=purchase:<orderId>`).
+4. **Dedupe check:** the server fires the same conversions with the same
+   event_ids via CAPI — in Meta Test Events you'll see browser + server
+   pairs deduplicated. Server sends are logged at **/admin/tracking-log**
+   (status, response, filterable by platform/errors).
+
+## 12. Attribution + Channels report
+
+1. Visit any page with tags, e.g.
+   `/?utm_source=tiktok&utm_medium=paid&utm_campaign=launch&ttclid=test123`
+   — devtools → Application → Cookies → `nmr_attr` shows first+last touch.
+2. Run a check + purchase. The lead and order rows carry `attribution`;
+   first-touch survives later tagged visits (last-touch updates).
+3. **/admin/metrics → Channels** groups orders by first-touch
+   source/medium/campaign with leads, purchases, revenue, conversion %, and
+   a date-range filter. Untagged traffic lands in "(none)"; city-page leads
+   show as `city:<slug>`.
+
+## 13. City pages
+
+1. **/admin → City Pages** → "Seed the 5 launch cities" (Austin, Nashville,
+   Denver, Phoenix, Atlanta — drafts).
+2. Open a city → **Refresh market data** (RentCast per hero ZIP, cached
+   7 days — full 5-city refresh ≤ ~25 calls) → **Generate / refresh
+   content**.
+3. The **quality gate** scores 0–100: numeric traceability (every number in
+   the copy must exist in market_data — checked in code, not just by the
+   LLM), banned legal topics (same validator as the letter pipeline),
+   city-specificity, length. Score < 80 → one auto-regeneration with the
+   critique injected → still < 80 → stays draft with the critique shown in
+   admin.
+4. Edit any section inline (editorial, FAQ JSON, concession summary, meta
+   description) — saving **re-scores** the content.
+5. **Concession panel:** seeds ship as `needs_research` placeholders that
+   render as "we're tracking concessions in {city}" — real entries replace
+   them one-for-one and appear on the page + in the summary.
+6. **Publish** (blocked below 80 without explicit override) →
+   `/negotiate-rent/<slug>` goes live, joins `/negotiate-rent` hub,
+   `sitemap.xml`, and gets OG image + Article/FAQPage JSON-LD
+   (view-source to verify).
+7. The embedded Reality Check on a city page tags leads with
+   `source_city_page=<slug>` — visible per-page in the City Pages list
+   (leads/purchases columns) and in the Channels report.
