@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import CopyButton from "@/components/CopyButton";
 import Footer from "@/components/Footer";
 import OneClickButton from "@/components/checkout/OneClickButton";
+import PurchasePixel from "@/components/PurchasePixel";
 import { Card, Eyebrow, Headline, Section } from "@/components/ui";
 import { RESPONSE_SCRIPTS, SEND_PLAYBOOK } from "@/lib/content/scripts";
 import { getKitRequest, getOrder } from "@/lib/db";
@@ -60,6 +61,9 @@ export default async function KitPage({
 
   return (
     <main className="flex min-h-screen flex-col bg-cream">
+      {isDiy && (
+        <PurchasePixel orderId={order.id} valueCents={order.amount_total} event="purchase_diy" />
+      )}
       <Section tone="dark" className="!py-12">
         <Eyebrow>{isDiy ? "Your DIY Kit" : "Your Renewal Counter-Offer Kit"}</Eyebrow>
         <Headline as="h1" className="text-white">

@@ -15,6 +15,7 @@ export interface Lead {
   tenure_months: number | null;
   leverage_score: number | null;
   route: LeadRoute;
+  attribution?: Record<string, unknown> | null;
   created_at: string;
 }
 
@@ -34,6 +35,7 @@ export interface Order {
   amount_total: number; // cents
   status: OrderStatus;
   rent_regulated: boolean;
+  attribution?: Record<string, unknown> | null;
   created_at: string;
 }
 
@@ -187,6 +189,7 @@ export interface RentRegulatedZip {
 
 export type EventName =
   | "landing_view"
+  | "city_page_view"
   | "check_started"
   | "check_completed"
   | "route_small_increase"

@@ -3,6 +3,7 @@ import { fulfillDiyOrder, fulfillKitOrder } from "@/lib/orders";
 import { getKitRequestByOrder } from "@/lib/db";
 import { signId } from "@/lib/signed-links";
 import { stripe, stripeIsMock } from "@/lib/stripe";
+import { parseAttrCookie } from "@/lib/tracking/attribution";
 
 /**
  * Post-redirect resolver for real-mode payments: the Payment Element
@@ -31,6 +32,7 @@ export async function POST(req: NextRequest) {
       paymentIntentId: pi.id,
       email,
       leadId: meta.check_id || null,
+      attribution: parseAttrCookie(meta.attr),
     });
     const kit = await getKitRequestByOrder(order.id);
     return NextResponse.json({
@@ -44,6 +46,7 @@ export async function POST(req: NextRequest) {
     email,
     leadId: meta.check_id || null,
     bump: meta.bump === "1",
+    attribution: parseAttrCookie(meta.attr),
   });
   return NextResponse.json({
     orderId: order.id,

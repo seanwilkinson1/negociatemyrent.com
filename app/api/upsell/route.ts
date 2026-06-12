@@ -3,6 +3,8 @@ import { getOrder, logEvent, updateOrder } from "@/lib/db";
 import { verifySignedId } from "@/lib/signed-links";
 import { chargeSavedPaymentMethod, stripeIsMock } from "@/lib/stripe";
 import { PRICES } from "@/lib/types";
+import { sendServerEvent } from "@/lib/tracking/server";
+import type { AttributionData } from "@/lib/tracking/attribution";
 
 /** One-click Upsell 1: We Handle the Back-and-Forth ($149). */
 export async function POST(req: NextRequest) {
@@ -31,6 +33,13 @@ export async function POST(req: NextRequest) {
   await updateOrder(order.id, {
     upsell1: true,
     amount_total: order.amount_total + PRICES.upsell1,
+  });
+  void sendServerEvent({
+    name: "upsell1_purchase",
+    eventId: `upsell1:${order.id}`,
+    email: order.email,
+    valueCents: PRICES.upsell1,
+    attribution: (order.attribution as AttributionData | null) ?? null,
   });
   await logEvent("upsell1_purchase", {
     sessionId: typeof sessionId === "string" ? sessionId : null,

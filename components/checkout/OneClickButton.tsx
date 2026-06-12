@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { firePixels } from "@/lib/analytics-client";
 
 export default function OneClickButton(props: {
   endpoint: "/api/upsell" | "/api/radar";
@@ -30,6 +31,12 @@ export default function OneClickButton(props: {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Charge failed");
+      const event = props.endpoint === "/api/upsell" ? "upsell1_purchase" : "radar_purchase";
+      const prefix = props.endpoint === "/api/upsell" ? "upsell1" : "radar";
+      firePixels(event, {
+        valueCents: props.endpoint === "/api/upsell" ? 14900 : 6900,
+        eventId: `${prefix}:${props.orderId}`,
+      });
       router.push(props.nextUrl);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong");

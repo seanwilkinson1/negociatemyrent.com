@@ -1,5 +1,13 @@
 import Stripe from "stripe";
 import { env, useMock } from "@/lib/env";
+import type { AttributionData } from "@/lib/tracking/attribution";
+
+/** Compact attribution for Stripe metadata (500-char value limit). */
+function attrMeta(attribution: AttributionData | null | undefined): Record<string, string> {
+  if (!attribution) return {};
+  const compact = JSON.stringify(attribution);
+  return { attr: compact.length > 480 ? JSON.stringify({ first: attribution.first }) .slice(0, 480) : compact };
+}
 
 /**
  * Stripe wrapper. In mock mode no Stripe calls happen — the checkout page
@@ -26,6 +34,7 @@ export async function createKitPaymentIntent(params: {
   email: string;
   checkId: string | null;
   bump: boolean;
+  attribution?: AttributionData | null;
 }): Promise<{ clientSecret: string; paymentIntentId: string }> {
   const customer = await findOrCreateCustomer(params.email);
   const pi = await stripe().paymentIntents.create({
@@ -41,6 +50,7 @@ export async function createKitPaymentIntent(params: {
       check_id: params.checkId ?? "",
       bump: params.bump ? "1" : "0",
       email: params.email,
+      ...attrMeta(params.attribution),
     },
   });
   return { clientSecret: pi.client_secret!, paymentIntentId: pi.id };
@@ -50,6 +60,7 @@ export async function createDiyPaymentIntent(params: {
   amount: number;
   email: string;
   checkId: string | null;
+  attribution?: AttributionData | null;
 }): Promise<{ clientSecret: string; paymentIntentId: string }> {
   const customer = await findOrCreateCustomer(params.email);
   const pi = await stripe().paymentIntents.create({
@@ -58,7 +69,12 @@ export async function createDiyPaymentIntent(params: {
     customer: customer.id,
     receipt_email: params.email,
     automatic_payment_methods: { enabled: true },
-    metadata: { product: "diy", check_id: params.checkId ?? "", email: params.email },
+    metadata: {
+      product: "diy",
+      check_id: params.checkId ?? "",
+      email: params.email,
+      ...attrMeta(params.attribution),
+    },
   });
   return { clientSecret: pi.client_secret!, paymentIntentId: pi.id };
 }

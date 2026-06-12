@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import TrackView from "@/components/TrackView";
+import PurchasePixel from "@/components/PurchasePixel";
 import OneClickButton from "@/components/checkout/OneClickButton";
 import ResolvePayment from "@/components/checkout/ResolvePayment";
 import { getOrder } from "@/lib/db";
@@ -27,6 +28,7 @@ export default async function UpgradePage({
   return (
     <main className="flex min-h-screen flex-col bg-cream">
       <TrackView event="upsell1_view" />
+      <PurchasePixel orderId={order.id} valueCents={order.amount_total} event="purchase_kit" />
       <div className="mx-auto w-full max-w-xl flex-1 px-5 py-12 sm:py-16">
         <p className="text-sm font-semibold tracking-[0.18em] text-pine-600 uppercase">
           Order confirmed ✓ &nbsp;·&nbsp; One-time offer

@@ -10,6 +10,7 @@ import {
   stripeIsMock,
 } from "@/lib/stripe";
 import { PRICES } from "@/lib/types";
+import { ATTR_COOKIE, parseAttrCookie } from "@/lib/tracking/attribution";
 import { getKitRequestByOrder } from "@/lib/db";
 
 const Body = z.object({
@@ -30,6 +31,7 @@ export async function POST(req: NextRequest) {
 
   // Validate the lead if provided
   const lead = d.checkId ? await getLead(d.checkId) : null;
+  const attribution = parseAttrCookie(req.cookies.get(ATTR_COOKIE)?.value);
 
   // DIY→Kit upgrade credit: $49 off within 7 days of the DIY purchase
   let upgradeCredit = 0;
@@ -60,6 +62,7 @@ export async function POST(req: NextRequest) {
         leadId: lead?.id ?? null,
         bump: d.bump,
         sessionId: d.sessionId,
+        attribution,
       });
       return NextResponse.json({
         mock: true,
@@ -72,6 +75,7 @@ export async function POST(req: NextRequest) {
       email: d.email,
       leadId: lead?.id ?? null,
       sessionId: d.sessionId,
+      attribution,
     });
     const kit = await getKitRequestByOrder(order.id);
     return NextResponse.json({
@@ -88,6 +92,7 @@ export async function POST(req: NextRequest) {
       email: d.email,
       checkId: lead?.id ?? null,
       bump: d.bump,
+      attribution,
     });
     return NextResponse.json({ clientSecret, paymentIntentId, amount });
   }
@@ -95,6 +100,7 @@ export async function POST(req: NextRequest) {
     amount,
     email: d.email,
     checkId: lead?.id ?? null,
+    attribution,
   });
   return NextResponse.json({ clientSecret, paymentIntentId, amount });
 }

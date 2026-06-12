@@ -3,6 +3,8 @@ import { isAdmin } from "@/lib/admin-auth";
 import { addSavings, getClaim, getOrder, logEvent, updateClaim, updateOrder } from "@/lib/db";
 import { emails } from "@/lib/email/templates";
 import { refundPayment, stripeIsMock } from "@/lib/stripe";
+import { sendServerEvent } from "@/lib/tracking/server";
+import type { AttributionData } from "@/lib/tracking/attribution";
 
 export async function POST(req: NextRequest) {
   if (!(await isAdmin())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
@@ -30,6 +32,13 @@ export async function POST(req: NextRequest) {
     await updateOrder(order.id, { status: "refunded" });
     await updateClaim(claim.id, { status: "approved", resolution_note: note || "approved — refund issued" });
     await emails.claimApproved(order.email, claim.id);
+    void sendServerEvent({
+      name: "claim_approved",
+      eventId: `refund:${order.id}`,
+      email: order.email,
+      valueCents: order.amount_total,
+      attribution: (order.attribution as AttributionData | null) ?? null,
+    });
     await logEvent("claim_approved", {
       leadId: order.lead_id,
       payload: { claimId: claim.id, orderId: order.id },

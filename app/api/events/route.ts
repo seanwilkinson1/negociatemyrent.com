@@ -3,7 +3,7 @@ import { logEvent } from "@/lib/db";
 import type { EventName } from "@/lib/types";
 
 const VALID: Set<string> = new Set([
-  "landing_view", "check_started", "check_completed", "route_small_increase",
+  "landing_view", "city_page_view", "check_started", "check_completed", "route_small_increase",
   "route_rent_regulated", "results_view", "checkout_view", "bump_added",
   "purchase_kit", "purchase_diy", "exit_intent_shown", "upsell1_view",
   "upsell1_purchase", "radar_view", "radar_purchase", "intake_completed",

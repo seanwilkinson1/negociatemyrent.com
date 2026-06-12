@@ -18,6 +18,9 @@ export interface MockTables {
   events: Record<string, unknown>[];
   savings_log: Record<string, unknown>[];
   emails: Record<string, unknown>[]; // mock outbox — lets you inspect "sent" mail
+  settings: Record<string, unknown>[];
+  tracking_log: Record<string, unknown>[];
+  city_pages: Record<string, unknown>[];
 }
 
 const EMPTY: MockTables = {
@@ -30,6 +33,9 @@ const EMPTY: MockTables = {
   events: [],
   savings_log: [],
   emails: [],
+  settings: [],
+  tracking_log: [],
+  city_pages: [],
 };
 
 const FILE = path.join(process.cwd(), ".mockdata", "db.json");

@@ -4,6 +4,8 @@ import { getOrder, logEvent, updateOrder } from "@/lib/db";
 import { verifySignedId } from "@/lib/signed-links";
 import { createRadarSubscription, stripeIsMock } from "@/lib/stripe";
 import { PRICES } from "@/lib/types";
+import { sendServerEvent } from "@/lib/tracking/server";
+import type { AttributionData } from "@/lib/tracking/attribution";
 
 /** One-click Upsell 2: Renewal Radar ($69/yr Stripe subscription). */
 export async function POST(req: NextRequest) {
@@ -31,6 +33,13 @@ export async function POST(req: NextRequest) {
   }
 
   await updateOrder(order.id, { radar_sub_id: subId });
+  void sendServerEvent({
+    name: "radar_purchase",
+    eventId: `radar:${order.id}`,
+    email: order.email,
+    valueCents: PRICES.radar_annual,
+    attribution: (order.attribution as AttributionData | null) ?? null,
+  });
   await logEvent("radar_purchase", {
     sessionId: typeof sessionId === "string" ? sessionId : null,
     leadId: order.lead_id,

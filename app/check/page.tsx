@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Footer from "@/components/Footer";
 import { Eyebrow, FieldLabel, Headline, inputClass } from "@/components/ui";
-import { track } from "@/lib/analytics-client";
+import { firePixels, track } from "@/lib/analytics-client";
 
 export default function CheckPage() {
   const router = useRouter();
@@ -43,6 +43,8 @@ export default function CheckPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Something went wrong");
       localStorage.setItem("nmr_lead", data.leadId);
+      // dedupe companion for the server-side Lead conversion
+      firePixels("check_completed", { eventId: `check_completed:${data.leadId}` });
       router.push(`/check/results/${data.leadId}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong — try again");

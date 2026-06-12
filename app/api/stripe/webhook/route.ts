@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { env } from "@/lib/env";
 import { fulfillDiyOrder, fulfillKitOrder } from "@/lib/orders";
 import { stripe, stripeIsMock } from "@/lib/stripe";
+import { parseAttrCookie } from "@/lib/tracking/attribution";
 
 /**
  * Stripe webhook — source of truth for order creation in real mode.
@@ -39,12 +40,14 @@ export async function POST(req: NextRequest) {
         email,
         leadId: meta.check_id || null,
         bump: meta.bump === "1",
+        attribution: parseAttrCookie(meta.attr),
       });
     } else if (meta.product === "diy") {
       await fulfillDiyOrder({
         paymentIntentId: pi.id,
         email,
         leadId: meta.check_id || null,
+        attribution: parseAttrCookie(meta.attr),
       });
     }
     // Upsell-1 charges (product=upsell1) are recorded directly by /api/upsell.

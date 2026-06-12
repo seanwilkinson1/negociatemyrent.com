@@ -1,5 +1,5 @@
 import AdminShell from "@/components/admin/AdminShell";
-import { computeMetrics } from "@/lib/metrics";
+import { computeChannels, computeMetrics } from "@/lib/metrics";
 
 export const dynamic = "force-dynamic";
 
@@ -13,8 +13,13 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
   );
 }
 
-export default async function AdminMetricsPage() {
-  const m = await computeMetrics();
+export default async function AdminMetricsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ from?: string; to?: string }>;
+}) {
+  const { from, to } = await searchParams;
+  const [m, channels] = await Promise.all([computeMetrics(), computeChannels({ from, to })]);
 
   const funnel = [
     { label: "Landing views", n: m.landingViews },
@@ -49,6 +54,46 @@ export default async function AdminMetricsPage() {
           value={`$${m.totalClaimedSavings.toLocaleString()}/yr`}
           sub={`${m.claimsSubmitted} claims · ${m.claimsApproved} approved`}
         />
+      </div>
+
+      <h2 className="mt-10 font-display text-lg font-semibold">Channels (first-touch)</h2>
+      <form className="mt-2 flex flex-wrap items-center gap-2 text-sm" method="get">
+        <label className="text-ink/50">From</label>
+        <input type="date" name="from" defaultValue={from ?? ""} className="rounded-lg border border-pine-200 px-2 py-1" />
+        <label className="text-ink/50">To</label>
+        <input type="date" name="to" defaultValue={to ?? ""} className="rounded-lg border border-pine-200 px-2 py-1" />
+        <button type="submit" className="rounded-full bg-pine-700 px-4 py-1 text-xs font-semibold text-white">Apply</button>
+      </form>
+      <div className="mt-3 overflow-hidden rounded-2xl border border-pine-100 bg-white">
+        <table className="w-full text-sm">
+          <thead className="bg-pine-50 text-left text-xs text-ink/50 uppercase">
+            <tr>
+              <th className="px-4 py-2.5">Source</th>
+              <th className="px-4 py-2.5">Medium</th>
+              <th className="px-4 py-2.5">Campaign</th>
+              <th className="px-4 py-2.5 text-right">Leads</th>
+              <th className="px-4 py-2.5 text-right">Purchases</th>
+              <th className="px-4 py-2.5 text-right">Revenue</th>
+              <th className="px-4 py-2.5 text-right">Conv %</th>
+            </tr>
+          </thead>
+          <tbody>
+            {channels.length === 0 && (
+              <tr><td colSpan={7} className="px-4 py-6 text-center text-ink/40">No data in range.</td></tr>
+            )}
+            {channels.map((c, i) => (
+              <tr key={i} className="border-t border-pine-100">
+                <td className="px-4 py-2 font-medium">{c.source}</td>
+                <td className="px-4 py-2">{c.medium}</td>
+                <td className="px-4 py-2">{c.campaign}</td>
+                <td className="px-4 py-2 text-right">{c.leads}</td>
+                <td className="px-4 py-2 text-right">{c.purchases}</td>
+                <td className="px-4 py-2 text-right">${(c.revenueCents / 100).toLocaleString()}</td>
+                <td className="px-4 py-2 text-right">{c.conversionPct}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
 
       <h2 className="mt-10 font-display text-lg font-semibold">Funnel</h2>

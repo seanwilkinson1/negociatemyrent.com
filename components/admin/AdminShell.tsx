@@ -8,7 +8,7 @@ export default async function AdminShell({
   active,
 }: {
   children: ReactNode;
-  active: "queue" | "claims" | "metrics";
+  active: "queue" | "claims" | "metrics" | "tracking" | "cities";
 }) {
   if (!(await isAdmin())) {
     return <AdminLogin />;
@@ -18,6 +18,8 @@ export default async function AdminShell({
     { key: "queue", label: "Kit Queue", href: "/admin" },
     { key: "claims", label: "Claims", href: "/admin/claims" },
     { key: "metrics", label: "Metrics", href: "/admin/metrics" },
+    { key: "tracking", label: "Tracking", href: "/admin/settings" },
+    { key: "cities", label: "City Pages", href: "/admin/cities" },
   ] as const;
 
   return (

@@ -4,6 +4,8 @@ import { checkRentRegulated, createLead, logEvent } from "@/lib/db";
 import { getTrendsCached } from "@/lib/market";
 import { computeLeverageScore } from "@/lib/leverage";
 import { SMALL_INCREASE_THRESHOLD, type LeadRoute, type PropertyType } from "@/lib/types";
+import { ATTR_COOKIE, parseAttrCookie, type AttributionData } from "@/lib/tracking/attribution";
+import { sendServerEvent } from "@/lib/tracking/server";
 
 const CheckSchema = z.object({
   zip: z.string().regex(/^\d{5}$/, "Enter a 5-digit ZIP code"),
@@ -14,6 +16,8 @@ const CheckSchema = z.object({
   tenureYears: z.number().min(0).max(60).nullable().optional(),
   email: z.string().email("Enter a valid email"),
   sessionId: z.string().max(64).nullable().optional(),
+  sourceCityPage: z.string().max(80).nullable().optional(),
+  eventId: z.string().max(80).nullable().optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -62,6 +66,11 @@ export async function POST(req: NextRequest) {
     route = "rent_regulated";
   }
 
+  const attribution: AttributionData | null = parseAttrCookie(req.cookies.get(ATTR_COOKIE)?.value);
+  const attrWithSource = d.sourceCityPage
+    ? { ...(attribution ?? {}), source_city_page: d.sourceCityPage }
+    : attribution;
+
   const lead = await createLead({
     email: d.email.toLowerCase(),
     zip: d.zip,
@@ -72,6 +81,16 @@ export async function POST(req: NextRequest) {
     tenure_months: tenureMonths,
     leverage_score: score,
     route,
+    attribution: (attrWithSource as Record<string, unknown> | null) ?? null,
+  });
+
+  // server-side Lead conversion (client pixel fires the dedupe companion)
+  void sendServerEvent({
+    name: "check_completed",
+    eventId: d.eventId || `check_completed:${lead.id}`,
+    email: lead.email,
+    attribution: attrWithSource,
+    url: req.nextUrl.origin + "/check",
   });
 
   const sessionId = d.sessionId ?? null;

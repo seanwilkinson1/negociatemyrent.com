@@ -9,6 +9,8 @@ import { emails } from "@/lib/email/templates";
 import { env } from "@/lib/env";
 import { getMarketDataProvider, getTrendsCached } from "@/lib/market";
 import { signedUrl } from "@/lib/signed-links";
+import { sendServerEvent } from "@/lib/tracking/server";
+import type { AttributionData } from "@/lib/tracking/attribution";
 import { PRICES, type Order } from "@/lib/types";
 
 /**
@@ -22,11 +24,14 @@ export async function fulfillKitOrder(params: {
   leadId: string | null;
   bump: boolean;
   sessionId?: string | null;
+  attribution?: AttributionData | null;
 }): Promise<Order> {
   const existing = await getOrderByPaymentIntent(params.paymentIntentId);
   if (existing) return existing;
 
   const lead = params.leadId ? await getLead(params.leadId) : null;
+  const attribution =
+    params.attribution ?? (lead?.attribution as AttributionData | null) ?? null;
   const order = await createOrder({
     lead_id: lead?.id ?? null,
     email: params.email.toLowerCase(),
@@ -38,6 +43,16 @@ export async function fulfillKitOrder(params: {
     amount_total: PRICES.kit + (params.bump ? PRICES.bump : 0),
     status: "paid",
     rent_regulated: lead?.route === "rent_regulated",
+    attribution: (attribution as Record<string, unknown> | null) ?? null,
+  });
+
+  // server-side Purchase conversion — fired only on creation (idempotent)
+  void sendServerEvent({
+    name: "purchase_kit",
+    eventId: `purchase:${order.id}`,
+    email: order.email,
+    valueCents: order.amount_total,
+    attribution,
   });
 
   await logEvent("purchase_kit", {
@@ -79,11 +94,14 @@ export async function fulfillDiyOrder(params: {
   email: string;
   leadId: string | null;
   sessionId?: string | null;
+  attribution?: AttributionData | null;
 }): Promise<Order> {
   const existing = await getOrderByPaymentIntent(params.paymentIntentId);
   if (existing) return existing;
 
   const lead = params.leadId ? await getLead(params.leadId) : null;
+  const attribution =
+    params.attribution ?? (lead?.attribution as AttributionData | null) ?? null;
   const order = await createOrder({
     lead_id: lead?.id ?? null,
     email: params.email.toLowerCase(),
@@ -95,6 +113,15 @@ export async function fulfillDiyOrder(params: {
     amount_total: PRICES.diy,
     status: "paid",
     rent_regulated: lead?.route === "rent_regulated",
+    attribution: (attribution as Record<string, unknown> | null) ?? null,
+  });
+
+  void sendServerEvent({
+    name: "purchase_diy",
+    eventId: `purchase:${order.id}`,
+    email: order.email,
+    valueCents: order.amount_total,
+    attribution,
   });
 
   await logEvent("purchase_diy", {
