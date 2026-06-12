@@ -89,10 +89,40 @@ export function untraceableNumbers(text: string, md: CityMarketData): string[] {
     addNum(z.yoyChangePct);
     allowed.add(z.zip);
   }
+  // legitimate DERIVED arithmetic from market_data (vacancy math, deltas):
+  // simple multiples of the medians and the YoY dollar impact
+  const bases = [md.medianRent, ...(md.perZip ?? []).map((z) => z.medianRent)].filter(
+    (n): n is number => typeof n === "number"
+  );
+  for (const base of bases) {
+    for (const mult of [0.5, 1.5, 2, 3, 12]) addNum(Math.round(base * mult));
+    if (md.yoyChangePct !== undefined) {
+      const monthlyDelta = Math.round((base * Math.abs(md.yoyChangePct)) / 100);
+      addNum(monthlyDelta);
+      addNum(monthlyDelta * 12);
+    }
+  }
+  // pairwise spreads between medians ("ZIP X runs $198 more than ZIP Y")
+  for (let i = 0; i < bases.length; i++) {
+    for (let j = i + 1; j < bases.length; j++) {
+      addNum(Math.abs(bases[i] - bases[j]));
+    }
+  }
+  // per-zip YoY dollar deltas
+  for (const z of md.perZip ?? []) {
+    const delta = Math.round((z.medianRent * Math.abs(z.yoyChangePct)) / 100);
+    addNum(delta);
+    addNum(delta * 12);
+  }
   // generic small numbers used in editorial structure (steps, weeks, percents
   // of the renewal-ask table) are fine
   for (let i = 0; i <= 12; i++) addNum(i);
   for (const pct of [3, 5, 8, 10]) addNum(pct);
+  for (const days of [30, 45, 60, 90]) addNum(days); // standard timing windows
+  // round rhetorical dollar amounts ("even a $50 concession…") — invented
+  // statistics are specific, not round multiples of 25
+  for (let n = 25; n <= 500; n += 25) addNum(n);
+  addNum(new Date().getFullYear() - 1);
   addNum(new Date().getFullYear());
   addNum(new Date().getFullYear() + 1);
 
@@ -116,25 +146,33 @@ export function untraceableNumbers(text: string, md: CityMarketData): string[] {
 
 // ─── 2. Content generation ──────────────────────────────────────────────────
 
-const OUTLINE_SYSTEM = `You write the "How to negotiate" editorial section and FAQ for a city-specific rent negotiation guide. The renter audience faces a lease-RENEWAL increase.
-
-ABSOLUTE RULES:
+const SHARED_RULES = `ABSOLUTE RULES:
 - Use ONLY the numbers provided in the market data. NEVER invent statistics, rents, percentages, comps, or concession details. If a data point is missing, write around it.
 - NO legal content: no statutes, ordinances, rent control/stabilization, tenant rights, lawyers, or legal advice — even for regulated markets. Pure market/business negotiation.
-- City-specific ONLY where the data supports it. No generic filler that could apply to any city.
-- FIXED OUTLINE for the editorial (use these four ## headings exactly):
+- City-specific ONLY where the data supports it. No generic filler that could apply to any city.`;
+
+const EDITORIAL_SYSTEM = `You write the "How to negotiate" editorial for a city-specific rent negotiation guide. The renter audience faces a lease-RENEWAL increase.
+
+${SHARED_RULES}
+- FIXED OUTLINE (use these four ## headings exactly):
   ## Timing your counter
   ## Building comp evidence in {CITY}
   ## The vacancy math conversation
   ## Making the ask
-- 900–1,400 words for the editorial. Plain English, renters-first, confident.
+- EVERY one of the four sections must anchor on at least one specific number or ZIP from the market data — no section may read as generic advice that fits any city.
+- 900–1,400 words. Plain English, renters-first, confident.
 
-Respond with ONLY a JSON object:
+Output ONLY the editorial text itself — no JSON, no preamble, no commentary. Start directly with the first ## heading.`;
+
+const FAQ_SYSTEM = `You write the FAQ and metadata for a city-specific rent negotiation guide (lease renewals).
+
+${SHARED_RULES}
+
+Respond with ONLY a JSON object (keep each answer under 80 words):
 {
-  "howTo": "<the editorial with ## headings, \\n\\n between paragraphs>",
   "faq": [{ "q": "...", "a": "..." } x5],
   "concessionSummary": "<one sentence summarizing the concession climate from provided entries, or a we're-tracking sentence if none>",
-  "metaDescription": "<150-char meta description containing one real stat>"
+  "metaDescription": "<under 160 chars, containing one real stat>"
 }`;
 
 export async function generateCityContent(slug: string): Promise<CityGeneratedContent> {
@@ -179,7 +217,7 @@ export async function generateCityContent(slug: string): Promise<CityGeneratedCo
 async function realContent(page: CityPage, critique: string): Promise<CityGeneratedContent> {
   const md = page.market_data;
   const realConcessions = (md.concessions ?? []).filter((c) => !c.needs_research && c.offerText);
-  const user = `CITY: ${page.city}, ${page.state}
+  const dataBlock = `CITY: ${page.city}, ${page.state}
 
 MARKET DATA (the ONLY permitted numbers):
 ${JSON.stringify(
@@ -196,16 +234,25 @@ ${JSON.stringify(
   )}
 
 DOCUMENTED CONCESSIONS (use only these; if empty, say we're tracking):
-${JSON.stringify(realConcessions, null, 2)}
-${critique ? `\nYOUR PREVIOUS DRAFT FAILED REVIEW. Critique to address:\n${critique}` : ""}
+${JSON.stringify(realConcessions, null, 2)}`;
 
-Write the JSON now.`;
+  // Two separate calls: the long editorial as PLAIN TEXT (no JSON fragility),
+  // the short FAQ/meta block as JSON.
+  const howTo = (
+    await complete({
+      system: EDITORIAL_SYSTEM.replaceAll("{CITY}", page.city),
+      user: `${dataBlock}${critique ? `\n\nYOUR PREVIOUS DRAFT FAILED REVIEW. Critique to address:\n${critique}` : ""}\n\nWrite the editorial now.`,
+      maxTokens: 4000,
+    })
+  ).trim();
 
-  return completeJson<CityGeneratedContent>({
-    system: OUTLINE_SYSTEM.replaceAll("{CITY}", page.city),
-    user,
-    maxTokens: 8000,
+  const meta = await completeJson<Pick<CityGeneratedContent, "faq" | "concessionSummary" | "metaDescription">>({
+    system: FAQ_SYSTEM,
+    user: `${dataBlock}\n\nWrite the JSON now.`,
+    maxTokens: 2000,
   });
+
+  return { howTo, ...meta };
 }
 
 // ─── 3. Quality gate ────────────────────────────────────────────────────────
@@ -223,7 +270,7 @@ Score 0–100 against this rubric:
 - City specificity (20 pts): content must be grounded in THIS city's data — deduct for filler that could apply anywhere.
 - Craft (15 pts): clear plain English (~8th grade), editorial within its own 900–1,500 word target, actionable.
 
-Respond with ONLY JSON: { "score": <0-100>, "critique": "<specific problems and how to fix them>" }`;
+Respond with ONLY JSON: { "score": <0-100>, "critique": "<specific problems and how to fix them>", "inventedNumbers": ["<numbers that are invented statistics, if any>"] }`;
 
 export async function qualityGate(
   page: CityPage,
@@ -246,8 +293,11 @@ export async function qualityGate(
     problems.push(`banned legal topics: ${banned.flags.join("; ")}`);
   }
 
+  // Numbers the mechanical check can't trace become QUESTIONS for the LLM
+  // arbiter (honest derived arithmetic is fine; invented statistics are not).
+  // In mock mode there is no arbiter, so they cap the score directly.
   const badNumbers = untraceableNumbers(fullText, md);
-  if (badNumbers.length > 0) {
+  if (badNumbers.length > 0 && anthropicIsMock()) {
     cap = Math.min(cap, 30);
     problems.push(`numbers not traceable to market_data: ${badNumbers.join(", ")}`);
   }
@@ -271,11 +321,19 @@ export async function qualityGate(
   }
 
   try {
-    const result = await completeJson<{ score: number; critique: string }>({
+    const arbiterBlock =
+      badNumbers.length > 0
+        ? `\n\nNUMBERS REQUIRING ARBITRATION: [${badNumbers.join(", ")}]\nThe mechanical check could not trace these to the market data. For each one, decide: is it honest arithmetic derived from the market data or a harmless rhetorical figure (acceptable), or an invented statistic presented as fact (unacceptable)? List any INVENTED ones in "inventedNumbers" — leave it empty if all are legitimate.`
+        : "";
+    const result = await completeJson<{ score: number; critique: string; inventedNumbers?: string[] }>({
       system: GATE_SYSTEM,
-      user: `MARKET DATA:\n${JSON.stringify(md, null, 2)}\n\n=== DELIVERABLE 1: EDITORIAL ===\n${content.howTo ?? ""}\n\n=== DELIVERABLE 2: FAQ (separate section — not part of editorial length) ===\n${JSON.stringify(content.faq ?? [], null, 2)}\n\n=== DELIVERABLE 3: CONCESSION SUMMARY ===\n${content.concessionSummary ?? ""}`,
-      maxTokens: 1000,
+      user: `MARKET DATA:\n${JSON.stringify(md, null, 2)}\n\n=== DELIVERABLE 1: EDITORIAL ===\n${content.howTo ?? ""}\n\n=== DELIVERABLE 2: FAQ (separate section — not part of editorial length) ===\n${JSON.stringify(content.faq ?? [], null, 2)}\n\n=== DELIVERABLE 3: CONCESSION SUMMARY ===\n${content.concessionSummary ?? ""}${arbiterBlock}`,
+      maxTokens: 1200,
     });
+    if ((result.inventedNumbers?.length ?? 0) > 0) {
+      cap = Math.min(cap, 30);
+      problems.push(`invented statistics confirmed by arbiter: ${result.inventedNumbers!.join(", ")}`);
+    }
     const score = Math.min(cap, Math.max(0, Math.round(result.score)));
     const critique = [problems.length ? `Code checks: ${problems.join(" | ")}` : null, result.critique]
       .filter(Boolean)

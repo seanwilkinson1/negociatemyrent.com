@@ -35,7 +35,7 @@ export default async function OgImage({ params }: { params: Promise<{ slug: stri
           NegotiateMyRent
         </div>
         <div style={{ fontSize: 72, fontWeight: 700, lineHeight: 1.1, marginTop: 24 }}>
-          Negotiating a rent increase in {city}?
+          {`Negotiating a rent increase in ${city}?`}
         </div>
         <div
           style={{
