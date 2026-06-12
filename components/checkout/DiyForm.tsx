@@ -60,15 +60,15 @@ export default function DiyForm(props: {
         className={inputClass}
         disabled={!!clientSecret}
       />
-      {error && <p className="mt-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+      {error && <p className="mt-3 rounded-xl bg-clay-50 px-4 py-3 text-sm text-clay-700">{error}</p>}
 
       {!clientSecret && (
         <button
           onClick={start}
           disabled={busy || !emailValid}
-          className="mt-5 w-full rounded-full bg-pine-700 px-8 py-4 text-lg font-semibold text-white shadow-lg shadow-pine-900/20 transition hover:bg-pine-800 disabled:opacity-50"
+          className="mt-5 w-full rounded bg-pine-700 px-8 py-4 text-lg font-semibold text-white transition-colors hover:bg-pine-800 disabled:opacity-50"
         >
-          {busy ? "Preparing…" : props.mockMode ? "Get the DIY Kit — $49 (test mode)" : "Continue to Payment"}
+          {busy ? "Preparing…" : props.mockMode ? "Take the DIY Kit — $49 (test mode)" : "Continue to payment"}
         </button>
       )}
 
@@ -108,11 +108,11 @@ function DiyPayInner() {
       <button
         onClick={pay}
         disabled={busy || !stripe}
-        className="mt-5 w-full rounded-full bg-pine-700 px-8 py-4 text-lg font-semibold text-white transition hover:bg-pine-800 disabled:opacity-50"
+        className="mt-5 w-full rounded bg-pine-700 px-8 py-4 text-lg font-semibold text-white transition-colors hover:bg-pine-800 disabled:opacity-50"
       >
         {busy ? "Processing…" : "Pay $49"}
       </button>
-      {error && <p className="mt-3 text-sm text-red-700">{error}</p>}
+      {error && <p className="mt-3 text-sm text-clay-700">{error}</p>}
     </div>
   );
 }

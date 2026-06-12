@@ -121,6 +121,29 @@ lib/
   quality score (code-checked numeric traceability + banned-topic validator
   + LLM rubric; <80 stays draft). Adding city #6 = a DB row + refresh.
 
+### Brand voice (Milestone 8 — "The Insider Pass")
+
+Position: **we switched sides.** Built by multifamily real estate people who
+have set renewal numbers, owned units, and eaten vacancies — now running the
+same models for the renter. Three pillars: we've sat on the other side of the
+table; we read the signals managers hope you can't; we know what they can
+actually say yes to.
+
+Voice: the sharp friend from the industry. Calm, specific, a little
+dangerous. Numbers do the talking ("$270 became $70," never "save big").
+Short declarative sentences. The manager is a person with a quota, not a
+villain. Honesty rules are hard constraints: never claim building-level
+books/occupancy (market data and public signals only, said exactly that),
+no invented credentials, every statistic real or framed as industry-typical.
+Banned words live in `lib/brand.ts` and are enforced on generated copy by
+the city-page quality gate. No exclamation marks in body copy, no emoji.
+
+Design: "The Document" — paper (#FAF8F4), ink (#1A1A18), green reserved for
+money saved/verdicts/CTAs, red-clay only for the landlord's numbers.
+Newsreader for headlines, Inter for UI, IBM Plex Mono with tabular figures
+for every dollar amount. Radius ≤4px; shadows only on paper artifacts
+(hero letter, verdict stamps, ledgers).
+
 ### Non-negotiables (enforced in code)
 
 - The letter never mentions NegotiateMyRent and never contains legal claims

@@ -33,7 +33,7 @@ export default async function KitPage({
   if (kit.status !== "delivered") {
     const deadline = kit.sla_deadline ? new Date(kit.sla_deadline) : null;
     return (
-      <main className="flex min-h-screen flex-col bg-cream">
+      <main className="flex min-h-screen flex-col bg-paper">
         <Section tone="cream" className="flex-1 text-center">
           <Eyebrow>Kit in progress</Eyebrow>
           <Headline as="h1">We&apos;re building your kit right now.</Headline>
@@ -60,19 +60,18 @@ export default async function KitPage({
   const orderToken = signId(order.id, "order");
 
   return (
-    <main className="flex min-h-screen flex-col bg-cream">
+    <main className="flex min-h-screen flex-col bg-paper">
       {isDiy && (
         <PurchasePixel orderId={order.id} valueCents={order.amount_total} event="purchase_diy" />
       )}
       <Section tone="dark" className="!py-12">
         <Eyebrow>{isDiy ? "Your DIY Kit" : "Your Renewal Counter-Offer Kit"}</Eyebrow>
         <Headline as="h1" className="text-white">
-          {isDiy ? "Your data + template are ready." : "Your letter is ready. Time to send it."}
+          {isDiy ? "Your data + template are ready." : "Your counter-offer is ready. Read it once, then send it."}
         </Headline>
         {!isDiy && (
-          <p className="mt-3 text-pine-200">
-            Read it once. Tweak anything that doesn&apos;t sound like you. Then follow the Send
-            Playbook below.
+          <p className="mt-3 text-paper/70">
+            Tweak anything that doesn&apos;t sound like you. Then follow the Send Playbook below.
           </p>
         )}
       </Section>
@@ -82,7 +81,7 @@ export default async function KitPage({
         <h2 className="font-display text-2xl font-semibold">
           {isDiy ? "Your fill-in-the-blank letter" : "Your negotiation letter"}
         </h2>
-        <Card className="mt-5 bg-cream">
+        <Card className="mt-5 bg-paper">
           <pre className="font-sans text-[15px] leading-relaxed whitespace-pre-wrap text-ink/90">
             {kit.letter_text}
           </pre>
@@ -91,7 +90,7 @@ export default async function KitPage({
           <CopyButton text={kit.letter_text ?? ""} label="Copy letter" />
           <a
             href={`${pdfBase}&doc=letter`}
-            className="rounded-full border-2 border-pine-700 px-6 py-2.5 font-semibold text-pine-700 transition hover:bg-pine-50"
+            className="rounded border-2 border-pine-700 px-6 py-2.5 font-semibold text-pine-700 transition hover:bg-pine-50"
           >
             Download PDF
           </a>
@@ -106,7 +105,7 @@ export default async function KitPage({
           </h2>
           <a
             href={`${pdfBase}&doc=report`}
-            className="rounded-full border-2 border-pine-700 px-5 py-2 text-sm font-semibold text-pine-700 transition hover:bg-pine-50"
+            className="rounded border-2 border-pine-700 px-5 py-2 text-sm font-semibold text-pine-700 transition hover:bg-pine-50"
           >
             Download PDF
           </a>
@@ -232,10 +231,10 @@ export default async function KitPage({
             <h2 className="font-display text-2xl font-semibold text-white">
               When your landlord replies, forward it to us.
             </h2>
-            <p className="mx-auto mt-3 max-w-prose text-pine-200">
-              You have <strong className="text-cash-400">We Handle the Back-and-Forth</strong> —
+            <p className="mx-auto mt-3 max-w-prose text-paper/70">
+              You have <strong className="text-paper">We Handle the Back-and-Forth</strong> —
               send every landlord reply to{" "}
-              <span className="font-mono text-cash-400">replies@negotiatemyrent.com</span> and
+              <span className="font-mono text-paper">replies@negotiatemyrent.com</span> and
               we&apos;ll draft your counter within one business day.
             </p>
           </div>
@@ -244,9 +243,9 @@ export default async function KitPage({
             <h2 className="font-display text-2xl font-semibold text-white">
               Your landlord will respond. Want us to handle what comes next?
             </h2>
-            <p className="mt-3 text-pine-200">
+            <p className="mt-3 text-paper/70">
               Forward us every reply — we write up to 2 custom counter-letters and review your
-              final offer before you sign. <strong className="text-cash-400">$149, one click.</strong>
+              final offer before you sign. <strong className="text-paper">$149, one click.</strong>
             </p>
             <div className="mt-6">
               <OneClickButton
@@ -263,12 +262,12 @@ export default async function KitPage({
             <h2 className="font-display text-2xl font-semibold text-white">
               Want the custom letter + the guarantee?
             </h2>
-            <p className="mx-auto mt-3 max-w-prose text-pine-200">
+            <p className="mx-auto mt-3 max-w-prose text-paper/70">
               Upgrade to the full Kit within 7 days and we&apos;ll credit your $49.
             </p>
             <Link
               href={`/checkout?upgradeFrom=${order.id}`}
-              className="mt-6 inline-block rounded-full bg-pine-700 px-8 py-4 text-lg font-semibold text-white transition hover:bg-pine-600"
+              className="mt-6 inline-block rounded bg-pine-700 px-8 py-4 text-lg font-semibold text-white transition hover:bg-pine-600"
             >
               Upgrade — $100 (credit applied)
             </Link>

@@ -164,27 +164,27 @@ export default function IntakeForm(props: {
           name="renewal_letter"
           type="file"
           accept="image/*,.pdf"
-          className="w-full rounded-xl border border-dashed border-pine-300 bg-white px-4 py-3 text-sm file:mr-3 file:rounded-full file:border-0 file:bg-pine-100 file:px-4 file:py-1.5 file:font-medium file:text-pine-800"
+          className="w-full rounded-xl border border-dashed border-pine-300 bg-white px-4 py-3 text-sm file:mr-3 file:rounded file:border-0 file:bg-pine-100 file:px-4 file:py-1.5 file:font-medium file:text-pine-800"
         />
       </div>
 
       <div>
         <FieldLabel htmlFor="tone">Letter tone</FieldLabel>
         <select id="tone" name="tone" required className={inputClass} defaultValue="professional">
-          <option value="professional">Professional — polished and businesslike</option>
-          <option value="firm">Firm — direct, numbers-forward</option>
-          <option value="friendly">Friendly — warm but clear</option>
+          <option value="professional">Professional — reads like it came from a colleague</option>
+          <option value="firm">Firm — numbers forward, no cushioning</option>
+          <option value="friendly">Friendly — keeps the relationship front and center</option>
         </select>
       </div>
 
-      {error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+      {error && <p className="rounded-xl bg-clay-50 px-4 py-3 text-sm text-clay-700">{error}</p>}
 
       <button
         type="submit"
         disabled={busy}
-        className="w-full rounded-full bg-pine-700 px-8 py-4 text-lg font-semibold text-white shadow-lg shadow-pine-900/20 transition hover:bg-pine-800 disabled:opacity-60"
+        className="w-full rounded bg-pine-700 px-8 py-4 text-lg font-semibold text-white transition-colors hover:bg-pine-800 disabled:opacity-60"
       >
-        {busy ? "Starting your research…" : "Submit — Start My 24-Hour Clock"}
+        {busy ? "Pulling your submarket data…" : "Start my 24-hour clock"}
       </button>
     </form>
   );

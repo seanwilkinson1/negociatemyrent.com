@@ -120,18 +120,18 @@ export default async function CityPagePage({ params }: { params: Promise<{ slug:
         </Headline>
         <div className="mt-8 flex flex-wrap gap-3">
           {md.medianRent && (
-            <div className="rounded-full bg-pine-900 px-5 py-2.5 text-sm">
-              <span className="text-pine-300">Median rent</span>{" "}
-              <strong className="text-cash-400">${md.medianRent.toLocaleString()}/mo</strong>
+            <div className="figure rounded border border-paper/20 px-4 py-2 text-sm">
+              <span className="text-paper/50">Median rent</span>{" "}
+              <strong className="text-paper">${md.medianRent.toLocaleString()}/mo</strong>
             </div>
           )}
-          <div className="rounded-full bg-pine-900 px-5 py-2.5 text-sm">
-            <span className="text-pine-300">Trend</span>{" "}
-            <strong className="text-cash-400">{trendPhrase}</strong>
+          <div className="figure rounded border border-paper/20 px-4 py-2 text-sm">
+            <span className="text-paper/50">Trend</span>{" "}
+            <strong className="text-paper">{trendPhrase}</strong>
           </div>
-          <div className="rounded-full bg-pine-900 px-5 py-2.5 text-sm">
-            <span className="text-pine-300">Concessions</span>{" "}
-            <strong className="text-cash-400">
+          <div className="figure rounded border border-paper/20 px-4 py-2 text-sm">
+            <span className="text-paper/50">Concessions</span>{" "}
+            <strong className="text-paper">
               {realConcessions.length > 0 ? `${realConcessions.length} active tracked` : "tracking"}
             </strong>
           </div>
@@ -260,7 +260,7 @@ export default async function CityPagePage({ params }: { params: Promise<{ slug:
       <Section tone="dark">
         <Eyebrow>Free · 60 seconds</Eyebrow>
         <Headline className="text-white">Check your {page.city} leverage right now</Headline>
-        <p className="mt-3 text-pine-200">
+        <p className="mt-3 text-paper/70">
           Your ZIP, your rent, the proposed increase — we&apos;ll score your negotiating
           position against live market data.
         </p>
@@ -280,7 +280,7 @@ export default async function CityPagePage({ params }: { params: Promise<{ slug:
                 <summary className="cursor-pointer list-none font-semibold">
                   <span className="flex items-center justify-between gap-4">
                     {f.q}
-                    <span className="text-pine-400 transition-transform group-open:rotate-45">+</span>
+                    <span className="text-paper/40 transition-transform group-open:rotate-45">+</span>
                   </span>
                 </summary>
                 <p className="mt-3 text-ink/70">{f.a}</p>
@@ -293,15 +293,15 @@ export default async function CityPagePage({ params }: { params: Promise<{ slug:
       {/* 8 — CTA BAND */}
       <Section tone="dark" className="text-center">
         <Headline className="text-white">Don&apos;t sign the renewal yet.</Headline>
-        <p className="mx-auto mt-3 max-w-prose text-pine-200">
+        <p className="mx-auto mt-3 max-w-prose text-paper/70">
           The Renewal Counter-Offer Kit: a custom letter for your exact unit, named comps,
           concession intel, and vacancy math — delivered in 24 hours, backed by the 25%
-          guarantee. <strong className="text-cash-400">$149.</strong>
+          guarantee. <strong className="text-paper">$149.</strong>
         </p>
         <div className="mt-7">
-          <CTALink href="/check">Start With the Free Check</CTALink>
+          <CTALink href="/check">Check my leverage — free</CTALink>
         </div>
-        <p className="mt-8 text-sm text-pine-400">
+        <p className="mt-8 text-sm text-paper/40">
           <Link href="/negotiate-rent" className="underline underline-offset-2">All city guides</Link>
           {" · "}
           <Link href="/template" className="underline underline-offset-2">Free letter template</Link>

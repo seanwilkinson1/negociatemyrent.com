@@ -1,24 +1,30 @@
 import type { Metadata } from "next";
-import { Geist, Fraunces } from "next/font/google";
+import { IBM_Plex_Mono, Inter, Newsreader } from "next/font/google";
 import "./globals.css";
 import AttributionCapture from "@/components/AttributionCapture";
 import TrackingScripts from "@/components/TrackingScripts";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
   subsets: ["latin"],
-  axes: ["opsz"],
+  style: ["normal", "italic"],
+});
+
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "NegotiateMyRent — Fight your rent increase with one letter",
+  title: "NegotiateMyRent — That renewal number is an opening offer",
   description:
-    "Your landlord has a pricing team. Now you do too. A custom, data-backed negotiation letter for your lease renewal — backed by a 25% reduction guarantee.",
+    "We come from the multifamily industry — we've set these numbers ourselves. Now we build your counter: a negotiation letter backed by every comp, concession, and vacancy cost in your landlord's submarket.",
 };
 
 export default function RootLayout({
@@ -27,7 +33,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${fraunces.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      className={`${inter.variable} ${newsreader.variable} ${plexMono.variable} h-full antialiased`}
+    >
       <body className="min-h-full flex flex-col">
         <AttributionCapture />
         <TrackingScripts />

@@ -42,25 +42,23 @@ export default function ExitIntent({ checkId }: { checkId: string | null }) {
   if (!show) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-pine-950/60 p-5 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-3xl bg-white p-7 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-5 backdrop-blur-sm">
+      <div className="w-full max-w-md paper rounded bg-white p-7">
         <p className="text-sm font-semibold tracking-wide text-pine-600 uppercase">
           Before you go —
         </p>
         <h2 className="mt-2 font-display text-2xl font-semibold">
-          Not ready for the full kit?
+          Not ready for the full counter?
         </h2>
         <p className="mt-3 text-ink/70">
-          Get the <strong>DIY Kit for $49</strong>: your comp report + our fill-in-the-blank
-          letter template + the Send Playbook. No custom letter, no guarantee — but a real head
-          start.
+          The <strong>DIY Kit, $49</strong>: the comp data, the fill-in template, the Send Playbook. No custom letter, no guarantee — but you walk in armed.
         </p>
         <div className="mt-6 flex flex-col gap-3">
           <Link
             href={checkId ? `/diy?checkId=${checkId}` : "/diy"}
-            className="rounded-full bg-pine-700 px-6 py-3.5 text-center font-semibold text-white transition hover:bg-pine-800"
+            className="rounded bg-pine-700 px-6 py-3.5 text-center font-semibold text-white transition-colors hover:bg-pine-800"
           >
-            Get the DIY Kit — $49
+            Take the DIY Kit — $49
           </Link>
           <button
             onClick={() => setShow(false)}

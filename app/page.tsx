@@ -1,32 +1,11 @@
 import Footer from "@/components/Footer";
 import TrackView from "@/components/TrackView";
+import HeroLetter from "@/components/paper/HeroLetter";
+import Ledger from "@/components/paper/Ledger";
 import { CTALink, Card, Eyebrow, GuaranteeBox, Headline, Section } from "@/components/ui";
 import { totalVerifiedSavings } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
-
-const STACK = [
-  {
-    name: "Custom negotiation letter for your exact property",
-    desc: "Written for your building, your numbers, your landlord type — in your voice, ready to send.",
-    value: 500,
-  },
-  {
-    name: "Market Leverage Report",
-    desc: "Named comparable units, their asking rents, and active concession offers near you.",
-    value: 200,
-  },
-  {
-    name: "Vacancy Math Breakdown",
-    desc: "What it costs your landlord if you walk — the number that changes the conversation.",
-    value: 100,
-  },
-  {
-    name: "Send Playbook",
-    desc: "Exactly when to send, how to send, and who to send it to.",
-    value: 50,
-  },
-];
 
 export default async function LandingPage() {
   const savings = await totalVerifiedSavings();
@@ -36,110 +15,165 @@ export default async function LandingPage() {
       <TrackView event="landing_view" />
 
       {/* 1 — HERO */}
-      <Section tone="dark" className="pt-20 sm:pt-28">
-        <Eyebrow>NegotiateMyRent</Eyebrow>
-        <Headline as="h1" className="text-4xl text-white sm:text-6xl">
-          Your landlord just raised your rent. One letter can fight back.
-        </Headline>
-        <p className="mt-6 max-w-prose text-lg leading-relaxed text-pine-200">
-          Your landlord has a pricing team. Now you do too. We turned a real{" "}
-          <strong className="text-cash-400">$270/mo increase into $70</strong> with one
-          data-backed letter — <strong className="text-cash-400">$2,400 a year saved</strong>.
-          Now we build that letter for renters everywhere.
-        </p>
-        <div className="mt-10">
-          <CTALink href="/check">Check My Leverage — Free</CTALink>
-          <p className="mt-3 text-sm text-pine-300">
-            60 seconds. No card. See exactly how much room you have to push back.
-          </p>
-        </div>
-      </Section>
-
-      {/* 2 — PROBLEM */}
-      <Section tone="cream">
-        <Eyebrow>The part they don&apos;t put in the renewal letter</Eyebrow>
-        <Headline>Landlords bet you won&apos;t push back. Most renters prove them right.</Headline>
-        <div className="mt-8 space-y-6 text-lg leading-relaxed text-ink/80">
-          <p>
-            That renewal increase isn&apos;t a price. It&apos;s an <em>opening offer</em> — written
-            by someone whose job is to maximize revenue, sent to thousands of tenants, expecting
-            almost no one to reply with anything but a signature.
-          </p>
-          <p>
-            Here&apos;s what they know and you don&apos;t: if you leave, the unit sits empty.
-            Turnover costs a landlord{" "}
-            <strong className="text-pine-700">$2,000–$4,000 per move-out</strong> — lost rent,
-            cleaning, repainting, listing fees, leasing commissions. A tenant who pays on time and
-            doesn&apos;t trash the place is worth protecting.
-          </p>
-          <p className="font-display text-2xl font-semibold text-ink">
-            That gap between what they ask and what they&apos;d accept? That&apos;s your leverage.
-            You just need it in writing, with numbers.
-          </p>
-        </div>
-      </Section>
-
-      {/* 3 — OFFER STACK */}
-      <Section tone="white">
-        <Eyebrow>The Renewal Counter-Offer Kit</Eyebrow>
-        <Headline>Everything you need to counter like a pro — in 24 hours.</Headline>
-        <div className="mt-10 overflow-hidden rounded-2xl border border-pine-100">
-          {STACK.map((item) => (
-            <div
-              key={item.name}
-              className="flex items-start justify-between gap-4 border-b border-pine-100 bg-white p-5 last:border-b-0 sm:p-6"
-            >
-              <div>
-                <p className="font-semibold">{item.name}</p>
-                <p className="mt-1 text-sm text-ink/60">{item.desc}</p>
-              </div>
-              <p className="shrink-0 font-display text-lg text-ink/40">${item.value}</p>
-            </div>
-          ))}
-          <div className="flex items-center justify-between bg-pine-950 p-5 text-white sm:p-6">
-            <div>
-              <p className="text-sm text-pine-300 line-through">Total value $850+</p>
-              <p className="font-display text-2xl font-semibold">
-                Today: <span className="text-cash-400">$149</span>
+      <section className="bg-ink px-5 pt-16 pb-14 text-paper sm:pt-24 sm:pb-20">
+        <div className="mx-auto grid w-full max-w-5xl items-center gap-12 lg:grid-cols-2">
+          <div>
+            <Eyebrow>NegotiateMyRent</Eyebrow>
+            <h1 className="font-display text-4xl leading-[1.08] font-medium text-paper sm:text-6xl">
+              That renewal number isn&apos;t a price. It&apos;s an opening offer.
+            </h1>
+            <p className="mt-6 max-w-prose text-lg leading-relaxed text-paper/75">
+              We come from the multifamily industry — we&apos;ve set these numbers ourselves. Now
+              we build your counter: a negotiation letter backed by every comp, concession, and
+              vacancy cost in your landlord&apos;s submarket.{" "}
+              <span className="figure font-semibold text-paper">$149.</span>{" "}
+              If they don&apos;t cut the increase by at least 25%, you pay nothing.
+            </p>
+            <div className="mt-9">
+              <CTALink href="/check">Check my leverage — free</CTALink>
+              <p className="mt-3 text-sm text-paper/55">
+                60 seconds. No card. We&apos;ll tell you honestly if it&apos;s not worth fighting.
               </p>
             </div>
-            <CTALink href="/check" className="!px-6 !py-3 !text-base">
-              Start Free Check
-            </CTALink>
           </div>
+          <div className="hidden lg:block">
+            <HeroLetter />
+          </div>
+        </div>
+      </section>
+
+      {/* CREDIBILITY STRIP */}
+      <section className="border-b border-ink/10 bg-paper-dark px-5 py-6">
+        <p className="mx-auto max-w-3xl text-center text-[15px] leading-relaxed text-ink/80">
+          Built by multifamily real estate people. We&apos;ve underwritten these buildings, owned
+          the units, and eaten the cost of every vacancy. We know the number your manager can
+          actually say yes to — because we used to set it.
+        </p>
+      </section>
+
+      {/* 2 — PROBLEM */}
+      <Section tone="paper">
+        <Eyebrow>How renewal pricing actually works</Eyebrow>
+        <Headline>Your manager has a renewal quota. Your letter came from software.</Headline>
+        <div className="mt-8 space-y-6 text-lg leading-relaxed text-ink/80">
+          <p>
+            Renewal increases aren&apos;t personal and they aren&apos;t precise. A revenue system
+            spits out a number, a property manager sends it to a few hundred tenants, and the
+            building bets that almost nobody pushes back. Most people sign. The model counts on
+            it.
+          </p>
+          <p>
+            Here&apos;s what the model doesn&apos;t put in the letter: a vacant unit is the worst
+            thing that can happen to your manager&apos;s quarter. Turnover typically runs{" "}
+            <span className="figure font-semibold">$2,000–$4,000</span> per unit — lost rent
+            while it sits, make-ready, listing, leasing commission. They are measured on
+            occupancy and renewal rate. You leaving is a line item they answer for.
+          </p>
+          <p className="font-display text-2xl leading-snug font-medium text-ink">
+            That&apos;s not cruelty — that&apos;s your leverage. You just need it in writing,
+            with the numbers attached.
+          </p>
+        </div>
+      </Section>
+
+      {/* 3 — OFFER STACK (ledger) */}
+      <Section tone="white">
+        <Eyebrow>The Renewal Counter-Offer Kit</Eyebrow>
+        <Headline>Everything your manager hopes you never put in writing.</Headline>
+        <div className="mt-9">
+          <Ledger
+            lines={[
+              {
+                label: "A negotiation letter written for your exact unit, your exact manager",
+                sublabel: "In your voice, from our data. Delivered in 24 hours, human-reviewed.",
+                figure: "$500",
+                tone: "struck",
+              },
+              {
+                label: "Market Leverage Report",
+                sublabel:
+                  "Every comp, every active concession, days-on-market — the file your manager hopes you never see.",
+                figure: "$200",
+                tone: "struck",
+              },
+              {
+                label: "The Vacancy Math",
+                sublabel: "What losing you actually costs them, in dollars.",
+                figure: "$100",
+                tone: "struck",
+              },
+              {
+                label: "Send Playbook",
+                sublabel: "Who to send it to, when, and how to follow up.",
+                figure: "$50",
+                tone: "struck",
+              },
+            ]}
+            total={{ label: "Today", figure: "$149", tone: "pine" }}
+          />
+        </div>
+        <div className="mt-7 text-center">
+          <CTALink href="/check">Check my leverage — free</CTALink>
         </div>
       </Section>
 
       {/* 4 — GUARANTEE */}
-      <Section tone="cream">
+      <Section tone="paper">
         <GuaranteeBox />
       </Section>
 
-      {/* 5 — HOW IT WORKS */}
-      <Section tone="white">
-        <Eyebrow>How it works</Eyebrow>
-        <Headline>Three steps. One send. Real money.</Headline>
-        <ol className="mt-10 space-y-8">
+      {/* 5 — HOW WE KNOW (the three pillars) */}
+      <Section tone="dark">
+        <Eyebrow>How we know</Eyebrow>
+        <Headline className="text-paper">We switched sides. The models came with us.</Headline>
+        <div className="mt-10 grid gap-8 sm:grid-cols-3">
           {[
             {
-              t: "Check your leverage — free",
-              d: "Tell us your ZIP, current rent, and the proposed increase. We score your negotiating position against live market data.",
+              t: "We've set these numbers.",
+              d: "Renewal increases aren't personal and they aren't precise. They come from revenue software and a manager's renewal quota. We've sat in those meetings. There is almost always room — we know where it is.",
             },
             {
-              t: "We build your kit in 24 hours",
-              d: "Custom letter, comp report, concession intel, vacancy math. A human reviews every kit before it ships.",
+              t: "We pull what they pull.",
+              d: "Comps, days on market, active concessions, submarket trends — the same data their pricing tools use. The difference: we hand it to you.",
+            },
+            {
+              t: "We ask for what they can approve.",
+              d: "A flat renewal. A smaller bump with a longer term. Waived fees, free parking, a free month. Managers have a menu of yeses that don't require calling corporate. Your letter orders off that menu.",
+            },
+          ].map((p) => (
+            <div key={p.t}>
+              <p className="font-display text-xl font-medium text-paper">{p.t}</p>
+              <p className="mt-2.5 text-[15px] leading-relaxed text-paper/65">{p.d}</p>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      {/* 6 — HOW IT WORKS */}
+      <Section tone="white">
+        <Eyebrow>The process</Eyebrow>
+        <Headline>Three steps. One send.</Headline>
+        <ol className="mt-9 space-y-7">
+          {[
+            {
+              t: "Run your numbers — free",
+              d: "ZIP, current rent, the proposed increase. We score your position against live submarket data and tell you straight if the fight isn't worth $149.",
+            },
+            {
+              t: "We build the kit in 24 hours",
+              d: "Letter, comp file, concession intel, vacancy math. A human who has priced renewals reviews every kit before it ships.",
             },
             {
               t: "You hit send",
-              d: "The letter is from you — we're invisible. Follow the Send Playbook and let the numbers do the talking.",
+              d: "The letter is from you. We're invisible. Your manager reads a tenant who somehow knows exactly what their quarter looks like.",
             },
           ].map((step, i) => (
             <li key={step.t} className="flex gap-5">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pine-700 font-display text-lg font-semibold text-white">
+              <span className="figure flex h-9 w-9 shrink-0 items-center justify-center rounded border border-ink/20 text-sm font-bold">
                 {i + 1}
               </span>
               <div>
-                <p className="font-display text-xl font-semibold">{step.t}</p>
+                <p className="font-display text-xl font-medium">{step.t}</p>
                 <p className="mt-1 text-ink/70">{step.d}</p>
               </div>
             </li>
@@ -147,107 +181,95 @@ export default async function LandingPage() {
         </ol>
       </Section>
 
-      {/* 6 — CASE STUDY + RESULTS TRACKER */}
+      {/* 7 — CASE STUDY + RESULTS TRACKER */}
       <Section tone="tint">
-        <Eyebrow>The founding story</Eyebrow>
-        <Headline>The letter that started this company.</Headline>
-        <Card className="mt-8">
-          <div className="grid gap-6 sm:grid-cols-2">
-            <div className="rounded-xl bg-red-50 p-5">
-              <p className="text-sm font-semibold tracking-wide text-red-700 uppercase">
-                The renewal letter said
-              </p>
-              <p className="mt-2 font-display text-4xl font-semibold text-red-700">+$270/mo</p>
-              <p className="mt-1 text-sm text-ink/60">a 13% increase, &quot;market adjustment&quot;</p>
-            </div>
-            <div className="rounded-xl bg-pine-50 p-5">
-              <p className="text-sm font-semibold tracking-wide text-pine-700 uppercase">
-                After one letter
-              </p>
-              <p className="mt-2 font-display text-4xl font-semibold text-pine-700">+$70/mo</p>
-              <p className="mt-1 text-sm text-ink/60">$2,400/yr stayed in the renter&apos;s pocket</p>
-            </div>
-          </div>
-          <p className="mt-6 text-ink/70">
-            No lawyer. No phone calls. No confrontation. One letter with comps, concessions, and
-            vacancy math — sent by email, answered in four days.
-          </p>
-          {/* Placeholder: redacted letter screenshot */}
-          <div className="mt-6 flex h-44 items-center justify-center rounded-xl border-2 border-dashed border-pine-200 text-sm text-ink/40">
-            [ Redacted letter screenshot ]
-          </div>
-        </Card>
-        <div className="mt-8 rounded-2xl bg-pine-950 p-6 text-center text-white sm:p-8">
-          <p className="text-sm tracking-wide text-pine-300 uppercase">
-            Verified renter savings so far
-          </p>
-          <p className="mt-2 font-display text-5xl font-semibold text-cash-400">
-            ${(savings + 2400).toLocaleString()}
-            <span className="text-2xl text-pine-300">/yr</span>
-          </p>
-          <p className="mt-2 text-sm text-pine-300">
-            Updated as customers report their final renewal offers. No made-up numbers — ever.
-          </p>
+        <Eyebrow>The founding letter</Eyebrow>
+        <Headline>$270 became $70. Then it became a company.</Headline>
+        <div className="mt-8">
+          <Ledger
+            lines={[
+              { label: "The renewal letter said", sublabel: "a 13% increase, “market adjustment”", figure: "+$270/mo", tone: "clay" },
+              { label: "After one letter", sublabel: "comps, concessions, vacancy math — four days by email", figure: "+$70/mo", tone: "pine" },
+            ]}
+            total={{ label: "Stayed in the renter's pocket", figure: "$2,400/yr", tone: "pine" }}
+          />
         </div>
+        <p className="mt-6 text-ink/70">
+          No phone calls. No confrontation. One letter from someone who knew what the building
+          was staring at: a turnover in a soft submarket. The manager came back in four days.
+        </p>
+        <Card className="paper mt-8 border-0 text-center">
+          <p className="figure text-xs tracking-[0.18em] text-ink/45 uppercase">
+            Verified renter savings to date
+          </p>
+          <p className="figure mt-2 text-5xl font-bold text-pine-700">
+            ${(savings + 2400).toLocaleString()}
+            <span className="text-2xl text-ink/40">/yr</span>
+          </p>
+          <p className="mt-2 text-sm text-ink/50">
+            Updated as customers forward final offers. Real numbers only — that&apos;s the whole
+            point of this company.
+          </p>
+        </Card>
       </Section>
 
-      {/* 7 — FAQ */}
+      {/* 8 — FAQ */}
       <Section tone="white">
         <Eyebrow>Fair questions</Eyebrow>
         <Headline>Asked and answered.</Headline>
         <div className="mt-8 space-y-3">
           {[
             {
+              q: "Do you actually know my building's occupancy?",
+              a: "No one outside your management company sees their books — anyone who claims otherwise is selling you something. What we see: every comparable unit on the market near you, how long they've been sitting, and what they're giving away to fill them. When the buildings around you are offering six free weeks, your manager's position is weaker than their letter sounds. That's the read we give you.",
+            },
+            {
+              q: "Who's behind this?",
+              a: "People from multifamily real estate — we've underwritten apartment deals, owned rentals, and paid for vacancies out of our own pockets. The company started when one of us got a $270/mo renewal increase, ran the same analysis we'd run on an acquisition, and sent a letter. The increase became $70. We've been building that letter for other renters since.",
+            },
+            {
               q: "Is this legal advice?",
-              a: "No. We're a research and writing service, not a law firm. Your letter makes a pure market-and-business case — comps, concessions, vacancy economics. No statutes, no legal claims, no threats. That's deliberate: it's also what works.",
+              a: "No. We're a research and writing service, not a law firm. Your letter makes a pure market case — comps, concessions, turnover economics. No statutes, no threats. That's deliberate: it's also what works on a person with a renewal quota.",
             },
             {
               q: "What if my landlord says no?",
-              a: "That's what the guarantee is for. If the proposed increase isn't reduced by at least 25%, forward us their final written offer within 45 days and we refund the full $149.",
+              a: "Then you pay nothing. If the proposed increase isn't cut by at least 25%, forward us their final written offer within 45 days and we refund the full $149.",
             },
             {
-              q: "How fast do I get my kit?",
-              a: "Within 24 hours of completing your intake form. Every kit is reviewed by a human before delivery, and you'll see a countdown to your exact delivery time.",
+              q: "Will my manager know I used a service?",
+              a: "No. The letter is written in your voice and sent from your email. We're never mentioned. What they see is a tenant who did the homework.",
             },
             {
-              q: "Will my landlord know I used a service?",
-              a: "No. The letter is written in your voice and sent from your email. NegotiateMyRent is never mentioned. We're invisible unless you choose otherwise.",
-            },
-            {
-              q: "What about rent-controlled or rent-stabilized units?",
-              a: "If your ZIP is in a rent-regulated area, we'll tell you during the free check. Our materials focus on market negotiation only — local tenant resources may get you further, and we'll say so honestly.",
-            },
-            {
-              q: "Do you contact my landlord for me?",
-              a: "Never. You always send the letter yourself. We prepare the materials; you stay in control of the relationship.",
+              q: "What about rent-controlled units?",
+              a: "If your ZIP is in a rent-regulated area, we flag it during the free check. Our materials argue market position only — local tenant resources may get you further, and we say so plainly.",
             },
           ].map((f) => (
             <details
               key={f.q}
-              className="group rounded-xl border border-pine-100 bg-white p-5 open:bg-pine-50"
+              className="group rounded border border-ink/10 bg-white p-5 open:bg-paper"
             >
-              <summary className="cursor-pointer list-none font-semibold marker:hidden">
+              <summary className="cursor-pointer list-none font-semibold">
                 <span className="flex items-center justify-between gap-4">
                   {f.q}
-                  <span className="text-pine-400 transition-transform group-open:rotate-45">+</span>
+                  <span className="figure text-ink/30 transition-transform group-open:rotate-45">+</span>
                 </span>
               </summary>
-              <p className="mt-3 text-ink/70">{f.a}</p>
+              <p className="mt-3 leading-relaxed text-ink/70">{f.a}</p>
             </details>
           ))}
         </div>
       </Section>
 
-      {/* 8 — FINAL CTA */}
+      {/* 9 — FINAL CTA */}
       <Section tone="dark" className="text-center">
-        <Headline className="text-white">
-          Every month you don&apos;t negotiate is money you&apos;re donating to your landlord.
+        <Headline className="text-paper">
+          Every month you don&apos;t counter is money you hand back.
         </Headline>
-        <p className="mx-auto mt-4 max-w-prose text-lg text-pine-200">
-          Find out in 60 seconds how much leverage you actually have. Free, no card, no spam.
+        <p className="mx-auto mt-4 max-w-prose text-lg text-paper/70">
+          Sixty seconds tells you exactly how much room is in that letter.
         </p>
         <div className="mt-8">
-          <CTALink href="/check">Check My Leverage — Free</CTALink>
+          <CTALink href="/check">Check my leverage — free</CTALink>
         </div>
       </Section>
 

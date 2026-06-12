@@ -20,14 +20,14 @@ export default async function RadarPage({
   const next = `/welcome?order=${orderId}&t=${t}`;
 
   return (
-    <main className="flex min-h-screen flex-col bg-cream">
+    <main className="flex min-h-screen flex-col bg-paper">
       <TrackView event="radar_view" />
       <div className="mx-auto w-full max-w-xl flex-1 px-5 py-12 sm:py-16">
         <p className="text-sm font-semibold tracking-[0.18em] text-pine-600 uppercase">
           Last step before your intake
         </p>
         <h1 className="mt-3 font-display text-3xl leading-tight font-semibold sm:text-4xl">
-          This negotiation ends. Rent increases don&apos;t.
+          This negotiation ends. Renewal season doesn&apos;t.
         </h1>
         <p className="mt-4 text-lg text-ink/70">
           Next year there will be another renewal letter. With Renewal Radar, you&apos;ll never
@@ -40,21 +40,21 @@ export default async function RadarPage({
           </p>
           <ul className="mt-4 space-y-3 text-ink/80">
             <li className="flex gap-3">
-              <span className="text-pine-600">✓</span>
+              <span className="figure text-pine-600">—</span>
               <span>
                 <strong>60 days before every future renewal</strong>, we automatically re-run
                 your full market analysis
               </span>
             </li>
             <li className="flex gap-3">
-              <span className="text-pine-600">✓</span>
+              <span className="figure text-pine-600">—</span>
               <span>
                 Your next negotiation letter, <strong>pre-drafted and waiting</strong> before the
                 renewal notice even arrives
               </span>
             </li>
             <li className="flex gap-3">
-              <span className="text-pine-600">✓</span>
+              <span className="figure text-pine-600">—</span>
               <span>Cancel anytime — one email</span>
             </li>
           </ul>
@@ -64,7 +64,7 @@ export default async function RadarPage({
               orderId={order.id}
               token={t!}
               nextUrl={next}
-              label="Turn On Renewal Radar — $69/yr"
+              label="Turn on Renewal Radar — $69/yr"
               processingLabel="Activating…"
             />
           </div>

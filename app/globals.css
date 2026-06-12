@@ -1,33 +1,51 @@
 @import "tailwindcss";
 
 @theme {
-  /* Deep green brand family */
-  --color-pine-50: #eef7f2;
-  --color-pine-100: #dcefe5;
-  --color-pine-200: #b5dfc9;
-  --color-pine-300: #84c8a6;
-  --color-pine-400: #4ba87e;
-  --color-pine-500: #279468;
-  --color-pine-600: #1d7a57;
-  --color-pine-700: #176447;
-  --color-pine-800: #14513d;
-  --color-pine-900: #0e3d2e;
-  --color-pine-950: #0a2e23;
+  /* ── "The Document": paper, ink, one green, one clay ─────────────────── */
+  --color-paper: #faf8f4;
+  --color-paper-dark: #f3efe7;
+  --color-ink: #1a1a18;
 
-  /* Money highlight */
-  --color-cash-300: #f5d488;
-  --color-cash-400: #edc15f;
-  --color-cash-500: #e8b54d;
+  /* Deep green — reserved for money saved, verdicts, CTAs */
+  --color-pine-50: #eef5f0;
+  --color-pine-100: #dcebe1;
+  --color-pine-200: #b8d6c4;
+  --color-pine-300: #8abd9e;
+  --color-pine-400: #549a73;
+  --color-pine-500: #2e8257;
+  --color-pine-600: #1f6c46;
+  --color-pine-700: #175a3a;
+  --color-pine-800: #134a30;
+  --color-pine-900: #0e3a26;
+  --color-pine-950: #092b1c;
 
-  --color-cream: #faf7f0;
-  --color-ink: #14201b;
+  /* Muted red-clay — ONLY for the landlord's proposed numbers */
+  --color-clay-50: #f8ece7;
+  --color-clay-100: #f0dbd2;
+  --color-clay-600: #a8462c;
+  --color-clay-700: #8f3b25;
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-fraunces), Georgia, serif;
+  /* Legacy aliases (existing markup) — map to the paper system */
+  --color-cream: #faf8f4;
+  --color-cash-300: #e9dcc3;
+  --color-cash-400: #d4b878;
+  --color-cash-500: #c4a45f;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SF Mono", monospace;
+
+  /* Restraint: minimal radius everywhere (≤4px) */
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --radius-3xl: 4px;
 }
 
 body {
-  background: var(--color-cream);
+  background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -35,23 +53,73 @@ body {
 
 .font-display {
   font-family: var(--font-display);
-  font-variation-settings: "opsz" 72;
+  letter-spacing: -0.01em;
 }
 
-/* Leverage dial */
-@keyframes dial-fill {
-  from {
-    stroke-dashoffset: var(--dial-circumference);
-  }
+/* Every dollar amount and percentage reads like a ledger */
+.figure {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
 }
-.dial-arc {
-  animation: dial-fill 1.2s ease-out forwards;
+
+/* ── Paper artifacts (the only things allowed to cast shadows) ─────────── */
+.paper {
+  background: #fffdf9;
+  box-shadow:
+    0 1px 2px rgba(26, 26, 24, 0.08),
+    0 12px 32px -12px rgba(26, 26, 24, 0.25);
+}
+
+.letter-artifact {
+  transform: rotate(-1.2deg);
+  border: 1px solid rgba(26, 26, 24, 0.08);
+}
+
+.redacted {
+  background: var(--color-ink);
+  color: transparent;
+  border-radius: 1px;
+  user-select: none;
+}
+
+.letter-highlight {
+  background: var(--color-pine-100);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0 2px;
+}
+
+/* ── The verdict stamp ──────────────────────────────────────────────────── */
+.stamp {
+  display: inline-block;
+  border: 3px solid currentColor;
+  border-radius: 4px;
+  padding: 0.35em 0.8em;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='2'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.9 0.1'/></filter><rect width='200' height='200' fill='black' filter='url(%23n)' opacity='0.92'/></svg>");
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='2'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.9 0.1'/></filter><rect width='200' height='200' fill='black' filter='url(%23n)' opacity='0.92'/></svg>");
+}
+
+/* ── Ledger rules ───────────────────────────────────────────────────────── */
+.ledger-row {
+  border-bottom: 1px solid rgba(26, 26, 24, 0.12);
+}
+.ledger-row:last-child {
+  border-bottom: none;
+}
+.ledger-total {
+  border-top: 2px solid var(--color-ink);
 }
 
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -59,5 +127,5 @@ body {
   }
 }
 .rise-in {
-  animation: rise-in 0.5s ease-out both;
+  animation: rise-in 0.4s ease-out both;
 }

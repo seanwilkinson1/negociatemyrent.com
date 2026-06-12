@@ -1,4 +1,5 @@
 import { anthropicIsMock, complete, completeJson } from "@/lib/anthropic";
+import { checkBannedCopy, VOICE_RULES } from "@/lib/brand";
 import { getTrendsCached } from "@/lib/market";
 import { validateLetter } from "@/lib/research/validator";
 import {
@@ -149,7 +150,10 @@ export function untraceableNumbers(text: string, md: CityMarketData): string[] {
 const SHARED_RULES = `ABSOLUTE RULES:
 - Use ONLY the numbers provided in the market data. NEVER invent statistics, rents, percentages, comps, or concession details. If a data point is missing, write around it.
 - NO legal content: no statutes, ordinances, rent control/stabilization, tenant rights, lawyers, or legal advice — even for regulated markets. Pure market/business negotiation.
-- City-specific ONLY where the data supports it. No generic filler that could apply to any city.`;
+- City-specific ONLY where the data supports it. No generic filler that could apply to any city.
+- POSITIONING: we come from the multifamily industry — we've set renewal numbers ourselves. Write from that insider seat. Never claim knowledge of any specific building's books or occupancy; we read market-level data and public signals, and we say exactly that.
+
+${VOICE_RULES}`;
 
 const EDITORIAL_SYSTEM = `You write the "How to negotiate" editorial for a city-specific rent negotiation guide. The renter audience faces a lease-RENEWAL increase.
 
@@ -291,6 +295,12 @@ export async function qualityGate(
   if (!banned.ok) {
     cap = Math.min(cap, 40);
     problems.push(`banned legal topics: ${banned.flags.join("; ")}`);
+  }
+
+  const voiceHits = checkBannedCopy(fullText);
+  if (voiceHits.length > 0) {
+    cap = Math.min(cap, 70);
+    problems.push(`brand voice violations: ${voiceHits.join("; ")}`);
   }
 
   // Numbers the mechanical check can't trace become QUESTIONS for the LLM

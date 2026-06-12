@@ -82,7 +82,7 @@ export function CheckSequence1(props: {
   resultsUrl: string;
 }): ReactElement {
   return (
-    <Layout preview={`Your leverage score is ${props.score}/100 — here's what it means`}>
+    <Layout preview={`Your leverage score: ${props.score}/100. Here's the read.`}>
       <Heading style={h1}>Your Leverage Score: {props.score}/100</Heading>
       <Text style={p}>
         Quick recap from your Rent Increase Reality Check: your landlord proposed a{" "}
@@ -90,11 +90,12 @@ export function CheckSequence1(props: {
         market conditions in your ZIP, you have real room to push back.
       </Text>
       <Text style={p}>
-        A renewal increase is an opening offer, not a final price. The renters who counter — with
+        A renewal increase is an opening offer, not a final price. It came out of revenue
+        software and landed on a manager with a renewal quota. The renters who counter — with
         data, in writing — routinely keep hundreds of dollars a year.
       </Text>
       <Button href={props.resultsUrl} style={btn}>
-        See My Full Results
+        See my full results
       </Button>
       <Hr style={{ margin: "24px 0" }} />
       <Text style={small}>
@@ -107,11 +108,12 @@ export function CheckSequence1(props: {
 
 export function CheckSequence2(props: { resultsUrl: string }): ReactElement {
   return (
-    <Layout preview="The $2,400 letter — a true story">
-      <Heading style={h1}>The letter that saved $2,400/yr</Heading>
+    <Layout preview="The letter that turned $270 into $70">
+      <Heading style={h1}>$270 became $70. One letter.</Heading>
       <Text style={p}>
-        Before NegotiateMyRent was a company, it was one renter staring at a $270/mo renewal
-        increase — a 13% &quot;market adjustment.&quot;
+        Before NegotiateMyRent was a company, it was one of us — a multifamily investor —
+        staring at a $270/mo renewal increase on our own lease. A 13% &quot;market
+        adjustment.&quot; We ran the same analysis we&apos;d run on an acquisition.
       </Text>
       <Text style={p}>
         One letter later: <strong>$70/mo.</strong> No lawyer, no phone calls, no confrontation.
@@ -120,9 +122,10 @@ export function CheckSequence2(props: { resultsUrl: string }): ReactElement {
       </Text>
       <Section style={goldBox}>
         <Text style={{ ...p, margin: 0 }}>
-          <strong>Vacancy math.</strong> If you leave, your landlord eats $2,000–$4,000 in
-          turnover costs — lost rent, repaint, listing fees, leasing commission. Keeping you at a
-          fair number is cheaper than replacing you. They know it. Now you can prove you know it.
+          <strong>Vacancy math.</strong> If you leave, the building eats $2,000–$4,000 in
+          turnover — lost rent, make-ready, listing, leasing commission. Your manager is measured
+          on exactly this. Keeping you at a fair number is cheaper than replacing you, and now
+          you can prove you know it.
         </Text>
       </Section>
       <Button href={props.resultsUrl} style={btn}>
@@ -153,12 +156,12 @@ export function CheckSequence3(props: {
         moment.
       </Text>
       <Button href={props.resultsUrl} style={btn}>
-        Get My Kit Before the Deadline
+        Build my counter-offer now
       </Button>
       <Hr style={{ margin: "24px 0" }} />
       <Text style={small}>
-        If the landlord doesn&apos;t cut the proposed increase by at least 25%, you get every
-        penny back. That&apos;s the deal.
+        If the increase isn&apos;t cut by at least 25%, you pay nothing. We can make that
+        promise because we know how much room is in these numbers.
       </Text>
     </Layout>
   );
@@ -181,7 +184,7 @@ export function OrderConfirmation(props: {
         <strong>Your 24-hour clock starts when you finish the intake form.</strong>
       </Text>
       <Button href={props.welcomeUrl} style={btn}>
-        Complete My Intake (3 minutes)
+        Complete my intake (3 minutes)
       </Button>
       <Hr style={{ margin: "24px 0" }} />
       <Text style={small}>
@@ -202,7 +205,7 @@ export function IntakeReminder(props: { welcomeUrl: string; hoursSince: number }
       </Text>
       <Text style={p}>It takes about 3 minutes, and your 24-hour delivery clock starts the moment you finish.</Text>
       <Button href={props.welcomeUrl} style={btn}>
-        Finish My Intake
+        Finish my intake
       </Button>
     </Layout>
   );
@@ -214,39 +217,47 @@ export function KitDelivery(props: {
   name: string;
   kitUrl: string;
   upsell1Purchased: boolean;
+  headlineStat?: string;
 }): ReactElement {
   return (
-    <Layout preview="Your Renewal Counter-Offer Kit is ready">
-      <Heading style={h1}>{props.name}, your kit is ready. 🎯</Heading>
+    <Layout preview="Your counter-offer is ready. Read this before you send it.">
+      <Heading style={h1}>{props.name} — your counter-offer is ready.</Heading>
+      {props.headlineStat && (
+        <Text style={p}>
+          <strong>The headline: {props.headlineStat}</strong>
+        </Text>
+      )}
       <Text style={p}>
-        Your custom negotiation letter and Market Leverage Report are live. Read the letter once,
-        make any tweaks that feel right, and send it.
+        Your letter and your Market Leverage Report are live. Read the letter once. Tweak
+        anything that doesn&apos;t sound like you. Then send it.
       </Text>
       <Button href={props.kitUrl} style={btn}>
-        Open My Kit
+        Open my kit
       </Button>
       <Hr style={{ margin: "24px 0" }} />
-      <Heading style={{ ...h1, fontSize: "18px", lineHeight: "26px" }}>Send Playbook</Heading>
+      <Heading style={{ ...h1, fontSize: "18px", lineHeight: "26px" }}>How to send it</Heading>
       <Text style={p}>
-        <strong>When:</strong> a weekday morning, Tuesday–Thursday. Not Friday afternoon.
+        <strong>1.</strong> Email it on a weekday morning, Tuesday through Thursday — from your
+        own address, letter pasted into the body, no attachment. Renewal decisions get batched;
+        a clean counter that arrives early in the week gets read before the spreadsheet hardens.
         <br />
-        <strong>How:</strong> email, from your own address. Paste the letter into the body (no
-        attachment) so it&apos;s frictionless to read and forward.
+        <strong>2.</strong> Send it to the person who signed your renewal notice. Large
+        management company? Copy the leasing office so it gets logged in their system.
         <br />
-        <strong>Who:</strong> the person who signed your renewal notice. Large management company?
-        CC the leasing office.
-        <br />
-        <strong>Then:</strong> give them 5–7 business days. Silence is normal — they&apos;re
-        checking whether you&apos;re right. (You are.)
+        <strong>3.</strong> Give them 5–7 business days and don&apos;t fill the silence.
+        Silence means they&apos;re checking your numbers. The numbers hold.
       </Text>
       <Section style={goldBox}>
         <Text style={{ ...p, margin: 0 }}>
-          <strong>When they reply, forward it to us.</strong>{" "}
+          <strong>When they reply — and they will — forward it to us.</strong>{" "}
           {props.upsell1Purchased
-            ? "You have We Handle the Back-and-Forth — send us every landlord reply and we'll draft your counter."
-            : "Want us to write your counter-replies? Add We Handle the Back-and-Forth from your kit page."}
+            ? "You have We Handle the Back-and-Forth: send every reply and we'll draft your counter."
+            : "Want us writing your counters? Add We Handle the Back-and-Forth from your kit page."}
         </Text>
       </Section>
+      <Text style={{ ...small, marginTop: "16px" }}>
+        — Sean, NegotiateMyRent. Multifamily investor turned renter&apos;s analyst.
+      </Text>
     </Layout>
   );
 }
@@ -336,7 +347,7 @@ export function RadarRenewalSoon(props: { name: string; renewalDate: string; kit
         negotiation letter.
       </Text>
       <Button href={props.kitUrl} style={btn}>
-        Review My Fresh Analysis
+        Review my fresh analysis
       </Button>
       <Text style={{ ...small, marginTop: "16px" }}>
         When the renewal notice lands, you&apos;ll be the most prepared tenant in the building.
@@ -361,7 +372,7 @@ export function SmallIncreaseTemplate(props: { templateUrl: string; increaseAmou
         and it works on modest increases.
       </Text>
       <Button href={props.templateUrl} style={btn}>
-        Get the Free Template
+        Take the free template
       </Button>
       <Hr style={{ margin: "24px 0" }} />
       <Text style={small}>
@@ -383,7 +394,7 @@ export function DiyDelivery(props: { kitUrl: string; upgradeUrl: string }): Reac
         Send Playbook.
       </Text>
       <Button href={props.kitUrl} style={btn}>
-        Open My DIY Kit
+        Open my DIY Kit
       </Button>
       <Hr style={{ margin: "24px 0" }} />
       <Section style={goldBox}>
@@ -394,7 +405,7 @@ export function DiyDelivery(props: { kitUrl: string; upgradeUrl: string }): Reac
         </Text>
       </Section>
       <Button href={props.upgradeUrl} style={{ ...btn, backgroundColor: colors.pineDark }}>
-        Upgrade to the Full Kit ($49 credited)
+        Upgrade to the full Kit ($49 credited)
       </Button>
     </Layout>
   );

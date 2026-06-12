@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
 
   if (d.proposedRent <= d.currentRent) {
     return NextResponse.json(
-      { error: "Proposed rent must be higher than current rent — if it isn't, congratulations, you don't need us!" },
+      { error: "Proposed rent must be higher than current rent — if it isn't, you don't need us." },
       { status: 400 }
     );
   }

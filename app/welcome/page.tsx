@@ -27,7 +27,7 @@ export default async function WelcomePage({
         new Date(existingKit.created_at).getTime() + SLA_HOURS * 3600 * 1000
     );
     return (
-      <main className="flex min-h-screen flex-col bg-cream">
+      <main className="flex min-h-screen flex-col bg-paper">
         <div className="mx-auto w-full max-w-xl flex-1 px-5 py-16 text-center">
           <p className="text-sm font-semibold tracking-[0.18em] text-pine-600 uppercase">
             We&apos;re on it
@@ -46,7 +46,7 @@ export default async function WelcomePage({
             </p>
             <p className="mt-3 text-sm text-ink/50">
               {existingKit.status === "delivered"
-                ? "Delivered! Check your email for the link."
+                ? "Delivered. The link is in your email."
                 : "We'll email you the moment it's ready. A human reviews every kit before it ships."}
             </p>
           </div>
@@ -57,17 +57,16 @@ export default async function WelcomePage({
   }
 
   return (
-    <main className="flex min-h-screen flex-col bg-cream">
+    <main className="flex min-h-screen flex-col bg-paper">
       <div className="mx-auto w-full max-w-xl flex-1 px-5 py-12 sm:py-16">
         <p className="text-sm font-semibold tracking-[0.18em] text-pine-600 uppercase">
-          Order confirmed ✓
+          Order confirmed
         </p>
         <h1 className="mt-3 font-display text-3xl leading-tight font-semibold sm:text-4xl">
           Last step: tell us about your place.
         </h1>
         <p className="mt-3 text-lg text-ink/70">
-          This is what makes your letter specific instead of generic. 3 minutes, and your
-          24-hour delivery clock starts the moment you submit.
+          This is what makes your letter read like it was written by someone who knows the building — because it will be. Three minutes, and your 24-hour clock starts when you submit.
         </p>
 
         <div className="mt-4 rounded-xl bg-pine-50 px-4 py-3 text-sm text-pine-800">

@@ -14,7 +14,7 @@ export default async function DiyPage({
   const lead = checkId ? await getLead(checkId) : null;
 
   return (
-    <main className="flex min-h-screen flex-col bg-cream">
+    <main className="flex min-h-screen flex-col bg-paper">
       <div className="mx-auto w-full max-w-xl flex-1 px-5 py-12 sm:py-16">
         <p className="text-sm font-semibold tracking-[0.18em] text-pine-600 uppercase">
           The DIY option
@@ -28,7 +28,7 @@ export default async function DiyPage({
 
         <div className="mt-8 overflow-hidden rounded-2xl border border-pine-100 bg-white">
           {[
-            ["Comp report for your area", "Auto-generated from current market data for your ZIP"],
+            ["Comp report for your area", "Pulled from current submarket data for your ZIP"],
             ["Fill-in-the-blank negotiation letter", "The proven structure — you add your numbers"],
             ["Send Playbook", "When to send, how to send, who to send it to"],
           ].map(([name, desc]) => (
@@ -40,9 +40,7 @@ export default async function DiyPage({
         </div>
 
         <div className="mt-5 rounded-xl bg-ink/5 px-5 py-4 text-sm text-ink/70">
-          <strong>What&apos;s NOT included</strong> (so there&apos;s no fine print): no custom
-          letter written for your property, no human research review, and{" "}
-          <strong>no 25% guarantee</strong>. Those come with the full Kit. Delivery is instant.
+          <strong>What&apos;s not included</strong>, stated plainly: no custom letter, no human review, and <strong>no 25% guarantee</strong>. Those come with the full Kit. Delivery is instant.
         </div>
 
         <DiyForm

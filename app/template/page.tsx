@@ -40,17 +40,15 @@ export default function TemplatePage() {
           </div>
         </Card>
 
-        <div className="mt-10 rounded-2xl bg-pine-950 p-6 text-white sm:p-8">
+        <div className="mt-10 rounded-2xl bg-ink p-6 text-white sm:p-8">
           <p className="font-display text-2xl font-semibold">
-            Facing a bigger increase? Generic won&apos;t cut it.
+            Facing a bigger increase? Generic won&apos;t move a revenue model.
           </p>
-          <p className="mt-2 text-pine-200">
-            The paid Kit replaces every bracket with real data: named comps, actual asking rents,
-            active concessions near you, and the vacancy math for your exact building — backed by
-            the 25% guarantee.
+          <p className="mt-2 text-paper/70">
+            The Kit replaces every bracket with real data: named comps, actual asking rents, active concessions near you, and the vacancy math for your exact unit — with the 25% guarantee behind it.
           </p>
           <div className="mt-6">
-            <CTALink href="/check">Check My Leverage — Free</CTALink>
+            <CTALink href="/check">Check my leverage — free</CTALink>
           </div>
         </div>
       </Section>

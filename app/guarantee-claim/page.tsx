@@ -38,9 +38,9 @@ export default function GuaranteeClaimPage() {
 
   if (done) {
     return (
-      <main className="flex min-h-screen flex-col bg-cream">
+      <main className="flex min-h-screen flex-col bg-paper">
         <div className="mx-auto w-full max-w-xl flex-1 px-5 py-20 text-center">
-          <Headline as="h1">Claim received. ✓</Headline>
+          <Headline as="h1">Claim received.</Headline>
           <p className="mt-4 text-lg text-ink/70">
             A human reviews every claim — you&apos;ll hear from us within 3 business days. We
             just sent a confirmation to your email.
@@ -52,7 +52,7 @@ export default function GuaranteeClaimPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col bg-cream">
+    <main className="flex min-h-screen flex-col bg-paper">
       <div className="mx-auto w-full max-w-xl flex-1 px-5 py-14">
         <Eyebrow>The 25% Guarantee</Eyebrow>
         <Headline as="h1">File a guarantee claim</Headline>
@@ -106,12 +106,12 @@ export default function GuaranteeClaimPage() {
             </span>
           </label>
 
-          {error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+          {error && <p className="rounded-xl bg-clay-50 px-4 py-3 text-sm text-clay-700">{error}</p>}
 
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-full bg-pine-700 px-8 py-4 text-lg font-semibold text-white shadow-lg transition hover:bg-pine-800 disabled:opacity-60"
+            className="w-full rounded bg-pine-700 px-8 py-4 text-lg font-semibold text-white shadow-lg transition-colors hover:bg-pine-800 disabled:opacity-60"
           >
             {busy ? "Submitting…" : "Submit My Claim"}
           </button>

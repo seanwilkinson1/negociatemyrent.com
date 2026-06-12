@@ -82,7 +82,7 @@ export const emails = {
   kitDelivery: (to: string, kitId: string, props: Parameters<typeof E.KitDelivery>[0]) =>
     renderAndSend({
       to,
-      subject: "Your Renewal Counter-Offer Kit is ready 🎯",
+      subject: "Your counter-offer is ready. Read this before you send it.",
       element: createElement(E.KitDelivery, props),
       template: "kit_delivery",
       relatedId: kitId,

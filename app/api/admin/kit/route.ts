@@ -111,10 +111,25 @@ export async function POST(req: NextRequest) {
       });
 
       const firstName = kit.intake?.full_name?.split(" ")[0] ?? "there";
+      // strongest single data point from their report, for the email open
+      let headlineStat: string | undefined;
+      const est = kit.research.rentEstimate;
+      const intakeData = kit.intake;
+      if (est && intakeData && est.rent > 0 && intakeData.proposed_rent > est.rent) {
+        const overPct = (((intakeData.proposed_rent - est.rent) / est.rent) * 100).toFixed(1);
+        headlineStat = `your proposed rent is ${overPct}% above what your submarket supports.`;
+      } else if (kit.research.trends) {
+        const t = kit.research.trends;
+        const inc = intakeData ? (((intakeData.proposed_rent - intakeData.current_rent) / intakeData.current_rent) * 100).toFixed(1) : null;
+        headlineStat = inc
+          ? `they're asking ${inc}% in a market that moved ${t.yoyChangePct >= 0 ? "+" : ""}${t.yoyChangePct}% this year.`
+          : undefined;
+      }
       await emails.kitDelivery(order.email, kit.id, {
         name: firstName,
         kitUrl: signedUrl(`/letter/${kit.id}`, kit.id, "kit"),
         upsell1Purchased: order.upsell1,
+        headlineStat,
       });
       await logEvent("kit_delivered", {
         leadId: order.lead_id,

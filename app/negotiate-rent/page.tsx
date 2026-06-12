@@ -24,7 +24,7 @@ export default async function CityHubPage() {
         <Headline as="h1" className="text-white">
           Rent negotiation, city by city.
         </Headline>
-        <p className="mt-4 max-w-prose text-lg text-pine-200">
+        <p className="mt-4 max-w-prose text-lg text-paper/70">
           Live market data, concession intel, and the exact playbook for countering a renewal
           increase where you live.
         </p>
@@ -55,14 +55,14 @@ export default async function CityHubPage() {
           </div>
         )}
 
-        <div className="mt-12 rounded-2xl bg-pine-950 p-7 text-center text-white">
+        <div className="mt-12 rounded-2xl bg-ink p-7 text-center text-white">
           <p className="font-display text-2xl font-semibold">Your city not here yet?</p>
-          <p className="mx-auto mt-2 max-w-prose text-pine-200">
+          <p className="mx-auto mt-2 max-w-prose text-paper/70">
             The free Reality Check works for every US ZIP — leverage score, market trend, and
             comp counts in 60 seconds.
           </p>
           <div className="mt-5">
-            <CTALink href="/check">Check My Leverage — Free</CTALink>
+            <CTALink href="/check">Check my leverage — free</CTALink>
           </div>
         </div>
       </Section>

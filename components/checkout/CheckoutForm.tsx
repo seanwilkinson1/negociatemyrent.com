@@ -7,12 +7,28 @@ import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-
 import Link from "next/link";
 import { FieldLabel, inputClass } from "@/components/ui";
 
-const STACK = [
-  ["Custom negotiation letter for your exact property", 500],
-  ["Market Leverage Report — named comps + concessions", 200],
-  ["Vacancy Math Breakdown", 100],
-  ["Send Playbook", 50],
-] as const;
+const STACK: { label: string; sublabel: string; value: number }[] = [
+  {
+    label: "A negotiation letter written for your exact unit, your exact manager",
+    sublabel: "In your voice, from our data.",
+    value: 500,
+  },
+  {
+    label: "Market Leverage Report",
+    sublabel: "Every comp, every active concession, days-on-market — the file your manager hopes you never see.",
+    value: 200,
+  },
+  {
+    label: "The Vacancy Math",
+    sublabel: "What losing you actually costs them, in dollars.",
+    value: 100,
+  },
+  {
+    label: "Send Playbook",
+    sublabel: "Who to send it to, when, and how to follow up.",
+    value: 50,
+  },
+];
 
 export default function CheckoutForm(props: {
   checkId: string | null;
@@ -51,7 +67,7 @@ export default function CheckoutForm(props: {
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Payment setup failed");
+      if (!res.ok) throw new Error(data.error || "Payment setup hit a snag — try again");
       if (data.mock) {
         router.push(data.next);
         return;
@@ -59,7 +75,7 @@ export default function CheckoutForm(props: {
       setClientSecret(data.clientSecret);
       setPiId(data.paymentIntentId);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong");
+      setError(e instanceof Error ? e.message : "Something went sideways — try again");
     } finally {
       setBusy(false);
     }
@@ -69,46 +85,51 @@ export default function CheckoutForm(props: {
 
   return (
     <div>
-      <p className="mb-3 text-sm font-semibold tracking-[0.18em] text-pine-600 uppercase">
+      <p className="figure mb-3 text-xs font-semibold tracking-[0.22em] text-pine-600 uppercase">
         Secure checkout
       </p>
-      <h1 className="font-display text-3xl font-semibold sm:text-4xl">
+      <h1 className="font-display text-3xl font-medium sm:text-4xl">
         The Renewal Counter-Offer Kit
       </h1>
       {props.increaseAmount != null && (
         <p className="mt-2 text-ink/60">
-          Built to fight your <strong>${Math.round(props.increaseAmount)}/mo</strong> proposed
-          increase.
+          Built against your{" "}
+          <span className="figure font-semibold text-clay-600">
+            ${Math.round(props.increaseAmount)}/mo
+          </span>{" "}
+          proposed increase.
         </p>
       )}
 
-      {/* Order summary */}
-      <div className="mt-8 overflow-hidden rounded-2xl border border-pine-100 bg-white">
-        {STACK.map(([name, value]) => (
-          <div key={name} className="flex items-center justify-between gap-3 border-b border-pine-100 px-5 py-3.5">
-            <p className="text-sm">{name}</p>
-            <p className="shrink-0 text-sm text-ink/40 line-through">${value}</p>
+      {/* Order summary — ledger */}
+      <div className="mt-8 rounded border border-ink/15 bg-white">
+        {STACK.map((item) => (
+          <div key={item.label} className="ledger-row flex items-baseline justify-between gap-4 px-5 py-3.5">
+            <div>
+              <p className="text-[15px] leading-snug">{item.label}</p>
+              <p className="mt-0.5 text-xs leading-snug text-ink/50">{item.sublabel}</p>
+            </div>
+            <p className="figure shrink-0 text-sm text-ink/40 line-through">${item.value}</p>
           </div>
         ))}
         {props.upgradeCredit > 0 && (
-          <div className="flex items-center justify-between border-b border-pine-100 bg-pine-50 px-5 py-3.5">
-            <p className="text-sm font-semibold text-pine-700">DIY Kit credit applied</p>
-            <p className="text-sm font-semibold text-pine-700">−${props.upgradeCredit / 100}</p>
+          <div className="ledger-row flex items-baseline justify-between bg-pine-50 px-5 py-3.5">
+            <p className="text-[15px] font-semibold text-pine-700">DIY Kit credit applied</p>
+            <p className="figure font-semibold text-pine-700">−${props.upgradeCredit / 100}</p>
           </div>
         )}
-        <div className="flex items-center justify-between bg-pine-950 px-5 py-4 text-white">
-          <p className="font-semibold">Today</p>
-          <p className="font-display text-2xl font-semibold text-cash-400">
-            ${(total / 100).toFixed(0)}
-          </p>
+        <div className="ledger-total flex items-baseline justify-between bg-paper-dark px-5 py-4">
+          <p className="font-display text-lg font-medium">Today</p>
+          <p className="figure text-2xl font-bold text-pine-700">${(total / 100).toFixed(0)}</p>
         </div>
       </div>
 
-      {/* Guarantee restated */}
-      <div className="mt-5 rounded-xl border-2 border-pine-700 bg-pine-50 px-5 py-4 text-sm">
-        <strong className="text-pine-800">The 25% Guarantee:</strong> if your landlord
-        doesn&apos;t reduce the proposed increase by at least 25%, we refund every penny. Forward
-        us their final written offer within 45 days.{" "}
+      {/* Guarantee — verbatim */}
+      <div className="mt-5 rounded border-2 border-pine-700 bg-pine-50 px-5 py-4 text-sm leading-relaxed">
+        <strong>If this letter doesn&apos;t cut your proposed increase by at least 25%, you pay
+        nothing.</strong>{" "}
+        Forward us their final written offer within 45 days. We refund in full. We can make that
+        promise because we know how these numbers get set — and how much room is in them.{" "}
         <Link href="/guarantee-terms" className="underline">Terms</Link>
       </div>
 
@@ -127,8 +148,8 @@ export default function CheckoutForm(props: {
 
       {/* ORDER BUMP */}
       <label
-        className={`mt-5 flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-dashed p-5 transition ${
-          bump ? "border-pine-600 bg-pine-50" : "border-cash-400 bg-cash-300/10"
+        className={`mt-5 flex cursor-pointer items-start gap-3 rounded border-2 border-dashed p-5 transition-colors ${
+          bump ? "border-pine-700 bg-pine-50" : "border-ink/25 bg-paper-dark"
         }`}
       >
         <input
@@ -142,29 +163,30 @@ export default function CheckoutForm(props: {
         />
         <span>
           <span className="font-semibold">
-            Add Landlord Response Scripts <span className="text-pine-700">+$39</span>
+            Add the Landlord Response Scripts — <span className="figure text-pine-700">$39</span>
           </span>
-          <span className="mt-1 block text-sm text-ink/70">
-            Word-for-word replies for the 5 ways managers respond: &quot;corporate sets the
-            rates,&quot; the stall, the lowball counter, the fee-swap, and the hard no.
+          <span className="mt-1 block text-sm leading-relaxed text-ink/70">
+            There are five ways managers respond: the corporate deflection, the stall, the
+            lowball counter, the fee swap, and the hard no. We&apos;ve used all five. Get the
+            word-for-word reply to each.
           </span>
         </span>
       </label>
 
-      {error && <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+      {error && <p className="mt-4 rounded bg-clay-50 px-4 py-3 text-sm text-clay-700">{error}</p>}
 
       {/* Payment */}
       {!clientSecret && (
         <button
           onClick={createIntentOrPay}
           disabled={busy || !emailValid}
-          className="mt-6 w-full rounded-full bg-pine-700 px-8 py-4 text-lg font-semibold text-white shadow-lg shadow-pine-900/20 transition hover:bg-pine-800 disabled:opacity-50"
+          className="mt-6 w-full rounded bg-pine-700 px-8 py-4 text-lg font-semibold text-white transition-colors hover:bg-pine-800 disabled:opacity-50"
         >
           {busy
             ? "Preparing…"
             : props.mockMode
               ? `Pay $${(total / 100).toFixed(0)} (test mode)`
-              : "Continue to Payment"}
+              : "Continue to payment"}
         </button>
       )}
 
@@ -178,7 +200,7 @@ export default function CheckoutForm(props: {
       )}
 
       <p className="mt-4 text-center text-xs text-ink/40">
-        Payments secured by Stripe · Your card is saved for optional one-click add-ons — you can
+        Payments secured by Stripe. Your card is saved for optional one-click add-ons — you can
         decline them all.
       </p>
     </div>
@@ -193,7 +215,7 @@ function StripePayment(props: {
 }) {
   const stripePromise = loadStripe(props.publishableKey);
   return (
-    <div className="mt-6 rounded-2xl border border-pine-100 bg-white p-5">
+    <div className="mt-6 rounded border border-ink/15 bg-white p-5">
       <Elements stripe={stripePromise} options={{ clientSecret: props.clientSecret }}>
         <PayInner total={props.total} />
       </Elements>
@@ -216,7 +238,7 @@ function PayInner({ total }: { total: number }) {
       confirmParams: { return_url: `${window.location.origin}/upgrade` },
     });
     if (err) {
-      setError(err.message ?? "Payment failed");
+      setError(err.message ?? "Payment didn't go through");
       setBusy(false);
     }
     // purchase events are logged server-side on fulfillment — no client event
@@ -228,11 +250,11 @@ function PayInner({ total }: { total: number }) {
       <button
         onClick={pay}
         disabled={busy || !stripe}
-        className="mt-5 w-full rounded-full bg-pine-700 px-8 py-4 text-lg font-semibold text-white transition hover:bg-pine-800 disabled:opacity-50"
+        className="mt-5 w-full rounded bg-pine-700 px-8 py-4 text-lg font-semibold text-white transition-colors hover:bg-pine-800 disabled:opacity-50"
       >
         {busy ? "Processing…" : `Pay $${(total / 100).toFixed(0)}`}
       </button>
-      {error && <p className="mt-3 text-sm text-red-700">{error}</p>}
+      {error && <p className="mt-3 text-sm text-clay-700">{error}</p>}
     </div>
   );
 }

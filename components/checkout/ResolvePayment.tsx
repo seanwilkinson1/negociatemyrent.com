@@ -33,15 +33,14 @@ export default function ResolvePayment({ paymentIntentId }: { paymentIntentId: s
   }, [paymentIntentId, router]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-cream px-5">
+    <div className="flex min-h-screen items-center justify-center bg-paper px-5">
       <div className="text-center">
         {error ? (
           <>
-            <p className="font-display text-2xl font-semibold text-red-700">Hmm.</p>
+            <p className="font-display text-2xl font-semibold text-clay-700">Hmm.</p>
             <p className="mt-2 text-ink/70">{error}</p>
             <p className="mt-2 text-sm text-ink/50">
-              If you were charged, email support@negotiatemyrent.com and we&apos;ll sort it out
-              immediately.
+              If you were charged, email support@negotiatemyrent.com and we&apos;ll make it right the same day.
             </p>
           </>
         ) : (

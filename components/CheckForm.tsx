@@ -123,17 +123,17 @@ export default function CheckForm({
         <input id="email" name="email" required type="email" placeholder="you@example.com" className={inputClass} />
       </div>
 
-      {error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+      {error && <p className="rounded-xl bg-clay-50 px-4 py-3 text-sm text-clay-700">{error}</p>}
 
       <button
         type="submit"
         disabled={submitting}
-        className="w-full rounded-full bg-pine-700 px-8 py-4 text-lg font-semibold text-white shadow-lg shadow-pine-900/20 transition hover:bg-pine-800 disabled:opacity-60"
+        className="w-full rounded bg-pine-700 px-8 py-4 text-lg font-semibold text-white transition-colors hover:bg-pine-800 disabled:opacity-60"
       >
-        {submitting ? "Crunching market data…" : "Show My Leverage Score"}
+        {submitting ? "Crunching market data…" : "Run my numbers"}
       </button>
       <p className="text-center text-xs text-ink/50">
-        No spam. We&apos;ll email your results and a few pointers — unsubscribe anytime.
+        No spam. Results are instant; a few pointers follow by email. Unsubscribe anytime.
       </p>
     </form>
   );

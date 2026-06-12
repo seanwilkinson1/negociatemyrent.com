@@ -49,11 +49,11 @@ export default function OneClickButton(props: {
       <button
         onClick={go}
         disabled={busy}
-        className="w-full rounded-full bg-pine-700 px-8 py-4 text-lg font-semibold text-white shadow-lg shadow-pine-900/20 transition hover:bg-pine-800 disabled:opacity-60"
+        className="w-full rounded bg-pine-700 px-8 py-4 text-lg font-semibold text-white transition-colors hover:bg-pine-800 disabled:opacity-60"
       >
         {busy ? (props.processingLabel ?? "Processing…") : props.label}
       </button>
-      {error && <p className="mt-3 text-center text-sm text-red-700">{error}</p>}
+      {error && <p className="mt-3 text-center text-sm text-clay-700">{error}</p>}
     </div>
   );
 }
